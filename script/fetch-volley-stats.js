@@ -9,15 +9,15 @@ const BASE_URL = 'https://v1.volleyball.api-sports.io';
 const LEAGUE_MATCHERS = [
   { code: 'SULTANLAR', country: 'Turkey', kw: ['sultanlar', 'women'] },
   { code: 'EFELER', country: 'Turkey', kw: ['efeler', 'men'] },
-  { code: 'CL_WOMEN', country: 'Europe', kw: ['champions league women'] },
-  { code: 'CL_MEN', country: 'Europe', kw: ['champions league', 'men'] },
-  { code: 'CEV_CUP_W', country: 'Europe', kw: ['cev cup women'] },
+  { code: 'CL_WOMEN', country: 'Europe', kw: ['champions league women', 'champions league - women'] },
+  { code: 'CL_MEN', country: 'Europe', kw: ['champions league'] },
+  { code: 'CEV_CUP_W', country: 'Europe', kw: ['cev cup women', 'cev cup - women'] },
   { code: 'CEV_CUP_M', country: 'Europe', kw: ['cev cup'] },
 
-  { code: 'SERIE_A1_W', country: 'Italy', kw: ['serie a1 women'] },
-  { code: 'SUPERLEGA_M', country: 'Italy', kw: ['superlega'] },
+  { code: 'SERIE_A1_W', country: 'Italy', kw: ['serie a1 women', 'serie a1'] },
+  { code: 'SUPERLEGA_M', country: 'Italy', kw: ['superlega', 'serie a1'] },
   { code: 'PLUSLIGA', country: 'Poland', kw: ['plusliga'] },
-  { code: 'TAURON_W', country: 'Poland', kw: ['tauron liga', 'women'] },
+  { code: 'TAURON_W', country: 'Poland', kw: ['tauron', 'liga women'] },
 
   { code: 'GER_BL_W', country: 'Germany', kw: ['bundesliga women', '1. bundesliga women'] },
   { code: 'GER_BL_M', country: 'Germany', kw: ['bundesliga'] },
@@ -31,8 +31,8 @@ const LEAGUE_MATCHERS = [
   { code: 'CZE_EL_W', country: 'Czech-Republic', kw: ['extraliga women'] },
   { code: 'CZE_EL_M', country: 'Czech-Republic', kw: ['extraliga'] },
 
-  { code: 'CHN_CVL_W', country: 'China', kw: ['cvl women'] },
-  { code: 'CHN_CVL_M', country: 'China', kw: ['cvl'] },
+  { code: 'CHN_CVL_W', country: 'China', kw: ['cvl women', 'super league women'] },
+  { code: 'CHN_CVL_M', country: 'China', kw: ['cvl', 'super league'] },
 
   { code: 'FRA_LA_W', country: 'France', kw: ['ligue a women'] },
   { code: 'FRA_LA_M', country: 'France', kw: ['ligue a'] },
@@ -55,15 +55,19 @@ const LEAGUE_MATCHERS = [
 
 function mapLeagueCode(apiLeague) {
   if (!apiLeague) return null;
-  const cName = (apiLeague.country?.name || '').toLowerCase();
-  const lName = (apiLeague.name || '').toLowerCase();
+  const cName = (apiLeague.country?.name || '').toLowerCase().trim();
+  const lName = (apiLeague.name || '').toLowerCase().trim();
 
   for (const m of LEAGUE_MATCHERS) {
+    const mc = m.country.toLowerCase();
     const countryMatch =
-      cName === m.country.toLowerCase() ||
-      (m.country === 'Europe' && cName.includes('europe')) ||
-      (m.country === 'World' && cName.includes('world'));
+      cName === mc ||
+      cName.includes(mc) ||
+      mc.includes(cName) ||
+      (mc === 'czech-republic' && cName.includes('czech')) ||
+      (mc === 'south-korea' && cName.includes('korea'));
     if (!countryMatch) continue;
+
     if (m.kw.some(k => lName.includes(k))) {
       const isWomenApi = lName.includes('women') || lName.includes(' w');
       const isWomenCode = m.code.includes('_W') || m.code === 'SULTANLAR' || m.code === 'CL_WOMEN';
@@ -73,7 +77,6 @@ function mapLeagueCode(apiLeague) {
   return null;
 }
 
-// Takım adı normalizasyonu (küçük harf, Türkçe karakter ve gereksiz ek temizliği)
 function normalizeName(str) {
   return String(str || '')
     .toLowerCase()
@@ -108,7 +111,6 @@ function getDateStr(offsetDays = 0) {
   return d.toISOString().split('T')[0];
 }
 
-// The Odds API'den aktif tüm voleybol oranlarını çek
 async function fetchOddsApiVolley() {
   if (!ODDS_API_KEY) {
     console.log('THE_ODDS_API_KEY tanımlı değil; oran eşleştirmesi atlanıyor.');
@@ -140,7 +142,6 @@ async function fetchOddsApiVolley() {
   }
 }
 
-// Bir Odds API eventinden ortalama veya ilk uygun bookmaker oranlarını çıkar
 function extractOdds(event) {
   const result = { ml1: null, ml2: null, hcpHome15: null, hcpAway15: null, totalLine: null, overOdds: null, underOdds: null };
   const books = Array.isArray(event.bookmakers) ? event.bookmakers : [];
@@ -188,8 +189,9 @@ async function main() {
 
   try {
     const [oddsEvents] = await Promise.all([fetchOddsApiVolley()]);
-    const dates = [getDateStr(0), getDateStr(1)];
+    const dates = [getDateStr(0), getDateStr(1), getDateStr(2)];
     const allMatches = [];
+    const unmatchedLeagues = new Set();
     let matchedOddsCount = 0;
 
     for (const date of dates) {
@@ -198,15 +200,21 @@ async function main() {
         'x-apisports-key': API_KEY
       });
       const games = Array.isArray(data.response) ? data.response : [];
+      console.log(`${date} -> API'den gelen toplam maç: ${games.length}`);
+      if (data.errors && Object.keys(data.errors).length) {
+        console.log('API Hatası:', JSON.stringify(data.errors));
+      }
 
       for (const g of games) {
         const leagueCode = mapLeagueCode(g.league);
-        if (!leagueCode) continue;
+        if (!leagueCode) {
+          unmatchedLeagues.add(`${g.league?.country?.name || '?'} - ${g.league?.name || '?'}`);
+          continue;
+        }
 
         const homeName = g.teams?.home?.name || 'Ev Sahibi';
         const awayName = g.teams?.away?.name || 'Deplasman';
 
-        // Odds API eşleştirmesi
         const matchedEvent = oddsEvents.find(ev =>
           (isTeamMatch(ev.home_team, homeName) && isTeamMatch(ev.away_team, awayName)) ||
           (isTeamMatch(ev.home_team, awayName) && isTeamMatch(ev.away_team, homeName))
@@ -256,6 +264,10 @@ async function main() {
           ...odds
         });
       }
+    }
+
+    if (unmatchedLeagues.size > 0) {
+      console.log('Eşleşmeyen ligler (ilk 25):', Array.from(unmatchedLeagues).slice(0, 25).join(' | '));
     }
 
     const payload = {
