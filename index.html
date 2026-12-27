@@ -296,13 +296,57 @@ let simChart = null;
 let autoRefreshTimer = null;
 
 const LEAGUES = {
-  SULTANLAR: { code: 'SULTANLAR', name: 'Türkiye Sultanlar Ligi (K)', hca: 1.8, avgSetPts: 44.5 },
-  EFELER: { code: 'EFELER', name: 'Türkiye Efeler Ligi (E)', hca: 2.0, avgSetPts: 45.8 },
-  SERIE_A1_W: { code: 'SERIE_A1_W', name: 'İtalya Serie A1 (K)', hca: 1.7, avgSetPts: 44.2 },
-  SUPERLEGA_M: { code: 'SUPERLEGA_M', name: 'İtalya SuperLega (E)', hca: 2.1, avgSetPts: 46.2 },
-  PLUSLIGA: { code: 'PLUSLIGA', name: 'Polonya PlusLiga (E)', hca: 2.0, avgSetPts: 45.6 },
-  CL_WOMEN: { code: 'CL_WOMEN', name: 'CEV Şampiyonlar Ligi (K)', hca: 1.6, avgSetPts: 44.0 },
-  CL_MEN: { code: 'CL_MEN', name: 'CEV Şampiyonlar Ligi (E)', hca: 1.9, avgSetPts: 45.5 }
+  // TÜRKİYE & AVRUPA KUPALARI
+  SULTANLAR: { code: 'SULTANLAR', short: '🇹🇷 Sultanlar (K)', name: 'Türkiye Sultanlar Ligi (K)', hca: 1.8, avgSetPts: 44.5 },
+  EFELER: { code: 'EFELER', short: '🇹🇷 Efeler (E)', name: 'Türkiye Efeler Ligi (E)', hca: 2.0, avgSetPts: 45.8 },
+  CL_WOMEN: { code: 'CL_WOMEN', short: '🇪🇺 CEV CL (K)', name: 'CEV Şampiyonlar Ligi (K)', hca: 1.6, avgSetPts: 44.0 },
+  CL_MEN: { code: 'CL_MEN', short: '🇪🇺 CEV CL (E)', name: 'CEV Şampiyonlar Ligi (E)', hca: 1.9, avgSetPts: 45.5 },
+  CEV_CUP_W: { code: 'CEV_CUP_W', short: '🇪🇺 CEV Cup (K)', name: 'CEV Kupası (K)', hca: 1.6, avgSetPts: 44.1 },
+  CEV_CUP_M: { code: 'CEV_CUP_M', short: '🇪🇺 CEV Cup (E)', name: 'CEV Kupası (E)', hca: 1.8, avgSetPts: 45.3 },
+
+  // İTALYA & POLONYA
+  SERIE_A1_W: { code: 'SERIE_A1_W', short: '🇮🇹 Serie A1 (K)', name: 'İtalya Serie A1 (K)', hca: 1.7, avgSetPts: 44.2 },
+  SUPERLEGA_M: { code: 'SUPERLEGA_M', short: '🇮🇹 SuperLega (E)', name: 'İtalya SuperLega (E)', hca: 2.1, avgSetPts: 46.2 },
+  PLUSLIGA: { code: 'PLUSLIGA', short: '🇵🇱 PlusLiga (E)', name: 'Polonya PlusLiga (E)', hca: 2.0, avgSetPts: 45.6 },
+  TAURON_W: { code: 'TAURON_W', short: '🇵🇱 Tauron (K)', name: 'Polonya Tauron Liga (K)', hca: 1.7, avgSetPts: 44.4 },
+
+  // ALMANYA
+  GER_BL_W: { code: 'GER_BL_W', short: '🇩🇪 Bundesliga (K)', name: 'Almanya Bundesliga (K)', hca: 1.8, avgSetPts: 44.3 },
+  GER_BL_M: { code: 'GER_BL_M', short: '🇩🇪 Bundesliga (E)', name: 'Almanya Bundesliga (E)', hca: 1.9, avgSetPts: 45.4 },
+
+  // RUSYA
+  RUS_SL_W: { code: 'RUS_SL_W', short: '🇷🇺 Superliga (K)', name: 'Rusya Superliga (K)', hca: 2.2, avgSetPts: 44.6 },
+  RUS_SL_M: { code: 'RUS_SL_M', short: '🇷🇺 Superliga (E)', name: 'Rusya Superliga (E)', hca: 2.3, avgSetPts: 46.0 },
+
+  // BREZİLYA
+  BRA_SL_W: { code: 'BRA_SL_W', short: '🇧🇷 Superliga (K)', name: 'Brezilya Superliga (K)', hca: 2.1, avgSetPts: 44.5 },
+  BRA_SL_M: { code: 'BRA_SL_M', short: '🇧🇷 Superliga (E)', name: 'Brezilya Superliga (E)', hca: 2.2, avgSetPts: 45.9 },
+
+  // ÇEK CUMHURİYETİ
+  CZE_EL_W: { code: 'CZE_EL_W', short: '🇨🇿 Extraliga (K)', name: 'Çekya Extraliga (K)', hca: 1.8, avgSetPts: 44.0 },
+  CZE_EL_M: { code: 'CZE_EL_M', short: '🇨🇿 Extraliga (E)', name: 'Çekya Extraliga (E)', hca: 1.9, avgSetPts: 45.2 },
+
+  // ÇİN
+  CHN_CVL_W: { code: 'CHN_CVL_W', short: '🇨🇳 CVL (K)', name: 'Çin Voleybol Ligi (K)', hca: 2.0, avgSetPts: 44.2 },
+  CHN_CVL_M: { code: 'CHN_CVL_M', short: '🇨🇳 CVL (E)', name: 'Çin Voleybol Ligi (E)', hca: 2.0, avgSetPts: 45.0 },
+
+  // FRANSA
+  FRA_LA_W: { code: 'FRA_LA_W', short: '🇫🇷 Ligue A (K)', name: 'Fransa Ligue A (K)', hca: 1.8, avgSetPts: 44.6 },
+  FRA_LA_M: { code: 'FRA_LA_M', short: '🇫🇷 Ligue A (E)', name: 'Fransa Ligue A (E)', hca: 1.9, avgSetPts: 45.8 },
+
+  // ASYA & AMERİKA & DİĞER AVRUPA
+  JPN_SV_W: { code: 'JPN_SV_W', short: '🇯🇵 SV.League (K)', name: 'Japonya SV.League (K)', hca: 1.7, avgSetPts: 45.0 },
+  JPN_SV_M: { code: 'JPN_SV_M', short: '🇯🇵 SV.League (E)', name: 'Japonya SV.League (E)', hca: 1.8, avgSetPts: 46.1 },
+  KOR_VL_W: { code: 'KOR_VL_W', short: '🇰🇷 V-League (K)', name: 'G. Kore V-League (K)', hca: 1.6, avgSetPts: 44.9 },
+  KOR_VL_M: { code: 'KOR_VL_M', short: '🇰🇷 V-League (E)', name: 'G. Kore V-League (E)', hca: 1.7, avgSetPts: 45.7 },
+  USA_PVF_W: { code: 'USA_PVF_W', short: '🇺🇸 PVF (K)', name: 'ABD Pro Volleyball Fed. (K)', hca: 1.7, avgSetPts: 44.8 },
+  GRE_A1_W: { code: 'GRE_A1_W', short: '🇬🇷 Volley League (K)', name: 'Yunanistan Volley League (K)', hca: 2.1, avgSetPts: 44.3 },
+  GRE_A1_M: { code: 'GRE_A1_M', short: '🇬🇷 Volley League (E)', name: 'Yunanistan Volley League (E)', hca: 2.2, avgSetPts: 45.4 },
+  BEL_M: { code: 'BEL_M', short: '🇧🇪 Liga A (E)', name: 'Belçika Liga A (E)', hca: 1.9, avgSetPts: 45.3 },
+  NED_ER_W: { code: 'NED_ER_W', short: '🇳🇱 Eredivisie (K)', name: 'Hollanda Eredivisie (K)', hca: 1.6, avgSetPts: 44.2 },
+  SRB_SL_W: { code: 'SRB_SL_W', short: '🇷🇸 Superliga (K)', name: 'Sırbistan Superliga (K)', hca: 1.9, avgSetPts: 44.0 },
+  VNL_W: { code: 'VNL_W', short: '🌍 VNL (K)', name: 'FIVB Milletler Ligi (K)', hca: 1.2, avgSetPts: 44.4 },
+  VNL_M: { code: 'VNL_M', short: '🌍 VNL (E)', name: 'FIVB Milletler Ligi (E)', hca: 1.3, avgSetPts: 45.7 }
 };
 
 const INITIAL_MATCHES = [
@@ -310,7 +354,13 @@ const INITIAL_MATCHES = [
   { id: 'v2', league: 'SULTANLAR', time: 'Bugün • 20:00 TSİ', hasStats: true, home: { name: 'Fenerbahçe Medicana', off: 115.0, def: 90.5 }, away: { name: 'THY', off: 106.5, def: 96.8 }, markets: { ml1: 1.25, ml2: 3.60, hcpHome15: 1.52, hcpAway15: 2.35, totalLine: 162.5, overOdds: 1.85, underOdds: 1.85 } },
   { id: 'v3', league: 'EFELER', time: 'Yarın • 17:00 TSİ', hasStats: true, home: { name: 'Ziraat Bankkart', off: 113.5, def: 91.0 }, away: { name: 'Halkbank', off: 114.0, def: 91.5 }, markets: { ml1: 1.85, ml2: 1.92, totalLine: 185.5, overOdds: 1.85, underOdds: 1.85 } },
   { id: 'v4', league: 'SERIE_A1_W', time: 'Yarın • 20:30 TSİ', hasStats: true, home: { name: 'Imoco Conegliano', off: 118.0, def: 87.5 }, away: { name: 'Savino Del Bene Scandicci', off: 112.8, def: 92.0 }, markets: { ml1: 1.20, ml2: 4.10, hcpHome15: 1.45, hcpAway15: 2.55, totalLine: 160.5, overOdds: 1.85, underOdds: 1.85 } },
-  { id: 'v5', league: 'SUPERLEGA_M', time: 'Yarın • 21:00 TSİ', hasStats: true, home: { name: 'Sir Susa Vim Perugia', off: 116.5, def: 89.0 }, away: { name: 'Itas Trentino', off: 114.2, def: 90.8 }, markets: { ml1: 1.55, ml2: 2.35, totalLine: 184.5, overOdds: 1.85, underOdds: 1.85 } }
+  { id: 'v5', league: 'SUPERLEGA_M', time: 'Yarın • 21:00 TSİ', hasStats: true, home: { name: 'Sir Susa Vim Perugia', off: 116.5, def: 89.0 }, away: { name: 'Itas Trentino', off: 114.2, def: 90.8 }, markets: { ml1: 1.55, ml2: 2.35, totalLine: 184.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v6', league: 'GER_BL_W', time: 'Yarın • 20:00 TSİ', hasStats: true, home: { name: 'Allianz MTV Stuttgart', off: 112.5, def: 91.0 }, away: { name: 'SSC Palmberg Schwerin', off: 111.0, def: 92.2 }, markets: { ml1: 1.62, ml2: 2.20, totalLine: 180.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v7', league: 'RUS_SL_M', time: 'Yarın • 19:00 TSİ', hasStats: true, home: { name: 'Zenit Kazan', off: 117.0, def: 88.5 }, away: { name: 'Dinamo Moskova', off: 113.5, def: 91.0 }, markets: { ml1: 1.38, ml2: 2.85, totalLine: 175.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v8', league: 'BRA_SL_W', time: 'Yarın • 02:30 TSİ', hasStats: true, home: { name: 'Dentil Praia Clube', off: 114.0, def: 90.0 }, away: { name: 'Gerdau Minas', off: 113.2, def: 90.8 }, markets: { ml1: 1.78, ml2: 1.98, totalLine: 183.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v9', league: 'FRA_LA_M', time: 'Yarın • 22:00 TSİ', hasStats: true, home: { name: 'Tours VB', off: 113.0, def: 91.5 }, away: { name: 'Chaumont VB 52', off: 111.8, def: 92.5 }, markets: { ml1: 1.65, ml2: 2.15, totalLine: 182.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v10', league: 'CHN_CVL_W', time: 'Yarın • 14:30 TSİ', hasStats: true, home: { name: 'Tianjin Bohai Bank', off: 115.5, def: 89.2 }, away: { name: 'Shanghai Bright Ubest', off: 112.0, def: 92.0 }, markets: { ml1: 1.42, ml2: 2.70, totalLine: 174.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v11', league: 'CZE_EL_M', time: 'Yarın • 20:00 TSİ', hasStats: true, home: { name: 'České Budějovice', off: 111.5, def: 92.0 }, away: { name: 'VK Lvi Praha', off: 112.2, def: 91.8 }, markets: { ml1: 1.95, ml2: 1.80, totalLine: 184.5, overOdds: 1.85, underOdds: 1.85 } }
 ];
 
 let state = {
@@ -350,8 +400,8 @@ function predictVolleyMatch(m) {
 
   const pHomeWin = p30 + p31 + p32;
   const pAwayWin = p03 + p13 + p23;
-  const pHcpHome15 = p30 + p31; // Ev -1.5 set
-  const pHcpAway15 = 1 - pHcpHome15; // Dep +1.5 set
+  const pHcpHome15 = p30 + p31;
+  const pHcpAway15 = 1 - pHcpHome15;
 
   const expSets = 3 * (p30 + p03) + 4 * (p31 + p13) + 5 * (p32 + p23);
   const tieBreakProb = p32 + p23;
@@ -401,9 +451,10 @@ function renderLeaguePills() {
   const el = document.getElementById('leaguePills');
   el.innerHTML = Object.keys(LEAGUES).map(code => {
     const active = state.activeLeague === code;
+    const label = LEAGUES[code].short || LEAGUES[code].name;
     return `<button data-league="${code}" class="league-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition ${
       active ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-    }">${LEAGUES[code].name.split(' ')[0]} ${code.includes('W') || code === 'SULTANLAR' ? '(K)' : '(E)'}</button>`;
+    }">${label}</button>`;
   }).join('');
   el.querySelectorAll('.league-pill').forEach(btn => {
     btn.onclick = () => {
