@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 
 const API_KEY = process.env.API_VOLLEYBALL_KEY || '';
+const ODDS_API_KEY = process.env.THE_ODDS_API_KEY || '';
 const BASE_URL = 'https://v1.volleyball.api-sports.io';
 
 // VolleySci AI lig kodları ile API-Volleyball arama anahtar kelimeleri eşleştirmesi
@@ -58,10 +59,12 @@ function mapLeagueCode(apiLeague) {
   const lName = (apiLeague.name || '').toLowerCase();
 
   for (const m of LEAGUE_MATCHERS) {
-    const countryMatch = cName === m.country.toLowerCase() || (m.country === 'Europe' && cName.includes('europe')) || (m.country === 'World' && cName.includes('world'));
+    const countryMatch =
+      cName === m.country.toLowerCase() ||
+      (m.country === 'Europe' && cName.includes('europe')) ||
+      (m.country === 'World' && cName.includes('world'));
     if (!countryMatch) continue;
     if (m.kw.some(k => lName.includes(k))) {
-      // Erkek/Kadın ayrımında yanlış eşleşmeyi önle
       const isWomenApi = lName.includes('women') || lName.includes(' w');
       const isWomenCode = m.code.includes('_W') || m.code === 'SULTANLAR' || m.code === 'CL_WOMEN';
       if (isWomenApi === isWomenCode) return m.code;
@@ -70,11 +73,32 @@ function mapLeagueCode(apiLeague) {
   return null;
 }
 
-async function fetchJson(endpoint) {
-  const res = await fetch(`${BASE_URL}${endpoint}`, {
-    headers: { 'x-apisports-key': API_KEY }
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status} - ${endpoint}`);
+// Takım adı normalizasyonu (küçük harf, Türkçe karakter ve gereksiz ek temizliği)
+function normalizeName(str) {
+  return String(str || '')
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/\b(vk|vc|vb|sk|sc|ec|w|women|men|volley|volleyball|club|spor|kulubu|belediyesi|dynavit|medicana)\b/g, ' ')
+    .replace(/[^a-z0-9]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function isTeamMatch(a, b) {
+  const na = normalizeName(a);
+  const nb = normalizeName(b);
+  if (!na || !nb) return false;
+  if (na === nb || na.includes(nb) || nb.includes(na)) return true;
+  const ta = new Set(na.split(' ').filter(w => w.length >= 3));
+  const tb = nb.split(' ').filter(w => w.length >= 3);
+  if (!ta.size || !tb.length) return false;
+  const common = tb.filter(w => ta.has(w)).length;
+  return common >= 1 && (common / Math.max(ta.size, tb.length)) >= 0.5;
+}
+
+async function fetchJson(url, headers = {}) {
+  const res = await fetch(url, { headers });
+  if (!res.ok) throw new Error(`HTTP ${res.status} - ${url}`);
   return res.json();
 }
 
@@ -82,6 +106,76 @@ function getDateStr(offsetDays = 0) {
   const d = new Date();
   d.setUTCDate(d.getUTCDate() + offsetDays);
   return d.toISOString().split('T')[0];
+}
+
+// The Odds API'den aktif tüm voleybol oranlarını çek
+async function fetchOddsApiVolley() {
+  if (!ODDS_API_KEY) {
+    console.log('THE_ODDS_API_KEY tanımlı değil; oran eşleştirmesi atlanıyor.');
+    return [];
+  }
+  try {
+    const sports = await fetchJson(`https://api.the-odds-api.com/v4/sports/?apiKey=${ODDS_API_KEY}`);
+    const volleyKeys = (Array.isArray(sports) ? sports : [])
+      .filter(s => s.key && s.key.startsWith('volleyball_') && s.active)
+      .map(s => s.key);
+
+    console.log(`The Odds API aktif voleybol ligleri: ${volleyKeys.length}`);
+    const oddsEvents = [];
+
+    for (const key of volleyKeys) {
+      try {
+        const data = await fetchJson(
+          `https://api.the-odds-api.com/v4/sports/${key}/odds/?apiKey=${ODDS_API_KEY}&regions=eu&markets=h2h,totals,spreads`
+        );
+        if (Array.isArray(data)) oddsEvents.push(...data);
+      } catch (e) {
+        console.warn(`Odds çekilemedi (${key}):`, e.message);
+      }
+    }
+    return oddsEvents;
+  } catch (err) {
+    console.warn('The Odds API genel hata:', err.message);
+    return [];
+  }
+}
+
+// Bir Odds API eventinden ortalama veya ilk uygun bookmaker oranlarını çıkar
+function extractOdds(event) {
+  const result = { ml1: null, ml2: null, hcpHome15: null, hcpAway15: null, totalLine: null, overOdds: null, underOdds: null };
+  const books = Array.isArray(event.bookmakers) ? event.bookmakers : [];
+  if (!books.length) return result;
+
+  for (const book of books) {
+    const markets = Array.isArray(book.markets) ? book.markets : [];
+    for (const m of markets) {
+      if (m.key === 'h2h' && result.ml1 === null) {
+        const hOut = m.outcomes.find(o => o.name === event.home_team);
+        const aOut = m.outcomes.find(o => o.name === event.away_team);
+        if (hOut && aOut) {
+          result.ml1 = Number(hOut.price);
+          result.ml2 = Number(aOut.price);
+        }
+      }
+      if (m.key === 'totals' && result.totalLine === null) {
+        const overOut = m.outcomes.find(o => o.name === 'Over');
+        const underOut = m.outcomes.find(o => o.name === 'Under');
+        if (overOut && underOut && overOut.point) {
+          result.totalLine = Number(overOut.point);
+          result.overOdds = Number(overOut.price);
+          result.underOdds = Number(underOut.price);
+        }
+      }
+      if (m.key === 'spreads' && result.hcpHome15 === null) {
+        const hSp = m.outcomes.find(o => o.name === event.home_team && Number(o.point) === -1.5);
+        const aSp = m.outcomes.find(o => o.name === event.away_team && Number(o.point) === 1.5);
+        if (hSp) result.hcpHome15 = Number(hSp.price);
+        if (aSp) result.hcpAway15 = Number(aSp.price);
+      }
+    }
+    if (result.ml1 !== null && result.totalLine !== null && result.hcpHome15 !== null) break;
+  }
+  return result;
 }
 
 async function main() {
@@ -93,37 +187,32 @@ async function main() {
   }
 
   try {
+    const [oddsEvents] = await Promise.all([fetchOddsApiVolley()]);
     const dates = [getDateStr(0), getDateStr(1)];
     const allMatches = [];
+    let matchedOddsCount = 0;
 
     for (const date of dates) {
       console.log(`Tarih çekiliyor: ${date}`);
-      const data = await fetchJson(`/games?date=${date}&timezone=Europe/Istanbul`);
+      const data = await fetchJson(`${BASE_URL}/games?date=${date}&timezone=Europe/Istanbul`, {
+        'x-apisports-key': API_KEY
+      });
       const games = Array.isArray(data.response) ? data.response : [];
 
       for (const g of games) {
         const leagueCode = mapLeagueCode(g.league);
         if (!leagueCode) continue;
 
-        const hSets = g.scores?.home;
-        const aSets = g.scores?.away;
-        const statusShort = g.status?.short || '';
-        const isLive = ['S1', 'S2', 'S3', 'S4', 'S5', 'LIVE'].includes(statusShort);
-        const liveScore = isLive && hSets !== null && aSets !== null ? `${hSets}-${aSets} (${statusShort})` : null;
+        const homeName = g.teams?.home?.name || 'Ev Sahibi';
+        const awayName = g.teams?.away?.name || 'Deplasman';
 
-        // API'den detaylı hücum/savunma reytingi gelmezse dengeli başlangıç değeri atanır
-        allMatches.push({
-          id: `av_${g.id}`,
-          league: leagueCode,
-          commenceTime: g.date,
-          liveScore,
-          hasStats: false,
-          homeTeam: g.teams?.home?.name || 'Ev Sahibi',
-          awayTeam: g.teams?.away?.name || 'Deplasman',
-          homeOff: 108.0,
-          homeDef: 94.0,
-          awayOff: 107.0,
-          awayDef: 95.0,
+        // Odds API eşleştirmesi
+        const matchedEvent = oddsEvents.find(ev =>
+          (isTeamMatch(ev.home_team, homeName) && isTeamMatch(ev.away_team, awayName)) ||
+          (isTeamMatch(ev.home_team, awayName) && isTeamMatch(ev.away_team, homeName))
+        );
+
+        let odds = {
           ml1: null,
           ml2: null,
           hcpHome15: null,
@@ -131,6 +220,40 @@ async function main() {
           totalLine: leagueCode.includes('_W') || leagueCode === 'SULTANLAR' || leagueCode === 'CL_WOMEN' ? 178.5 : 182.5,
           overOdds: 1.85,
           underOdds: 1.85
+        };
+
+        if (matchedEvent) {
+          const ex = extractOdds(matchedEvent);
+          const isReversed = isTeamMatch(matchedEvent.home_team, awayName) && isTeamMatch(matchedEvent.away_team, homeName);
+          odds.ml1 = isReversed ? ex.ml2 : ex.ml1;
+          odds.ml2 = isReversed ? ex.ml1 : ex.ml2;
+          odds.hcpHome15 = isReversed ? ex.hcpAway15 : ex.hcpHome15;
+          odds.hcpAway15 = isReversed ? ex.hcpHome15 : ex.hcpAway15;
+          if (ex.totalLine) odds.totalLine = ex.totalLine;
+          if (ex.overOdds) odds.overOdds = ex.overOdds;
+          if (ex.underOdds) odds.underOdds = ex.underOdds;
+          if (odds.ml1 || odds.ml2) matchedOddsCount++;
+        }
+
+        const hSets = g.scores?.home;
+        const aSets = g.scores?.away;
+        const statusShort = g.status?.short || '';
+        const isLive = ['S1', 'S2', 'S3', 'S4', 'S5', 'LIVE'].includes(statusShort);
+        const liveScore = isLive && hSets !== null && aSets !== null ? `${hSets}-${aSets} (${statusShort})` : null;
+
+        allMatches.push({
+          id: `av_${g.id}`,
+          league: leagueCode,
+          commenceTime: g.date,
+          liveScore,
+          hasStats: Boolean(odds.ml1 && odds.ml2),
+          homeTeam: homeName,
+          awayTeam: awayName,
+          homeOff: 108.0,
+          homeDef: 94.0,
+          awayOff: 107.0,
+          awayDef: 95.0,
+          ...odds
         });
       }
     }
@@ -138,11 +261,12 @@ async function main() {
     const payload = {
       updatedAt: new Date().toISOString(),
       count: allMatches.length,
+      matchedOddsCount,
       matches: allMatches
     };
 
     fs.writeFileSync(outPath, JSON.stringify(payload, null, 2), 'utf8');
-    console.log(`Toplam ${allMatches.length} maç stats.json dosyasına yazıldı.`);
+    console.log(`Toplam ${allMatches.length} maç (${matchedOddsCount} oran eşleşmesi) stats.json dosyasına yazıldı.`);
   } catch (err) {
     console.error('Veri çekme hatası:', err.message);
     process.exit(1);
