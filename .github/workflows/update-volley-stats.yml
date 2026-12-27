@@ -23,6 +23,7 @@ jobs:
       - name: Voleybol verilerini çek
         env:
           API_VOLLEYBALL_KEY: ${{ secrets.API_VOLLEYBALL_KEY }}
+          THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
         run: node scripts/fetch-volley-stats.js
 
       - name: stats.json güncelle ve pushla
