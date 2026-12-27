@@ -1,1 +1,619 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>VolleySci AI — Voleybol Maç &amp; Set Tahmin Botu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0b1120;
+      color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: 84px;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="number"], select, input[type="text"] { font-size: 16px; }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 8px); }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-cyan-500/30">
 
+  <!-- Üst Uygulama Çubuğu -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3">
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+          <i data-lucide="volleyball" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-extrabold tracking-tight text-white leading-none">VolleySci AI</h1>
+          <p class="text-[11px] text-slate-400 mt-0.5">Set Skoru • Toplam Sayı • +EV &amp; CLV</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="btnAutoRefresh" class="px-2.5 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 active:scale-95 transition text-[11px] font-semibold text-slate-300 border border-slate-700">
+          Oto (10sn): Kapalı
+        </button>
+        <button id="btnFetchLive" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 active:scale-95 transition text-xs font-semibold text-emerald-400 border border-slate-700">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Yenile</span>
+        </button>
+      </div>
+    </div>
+    <div class="max-w-xl mx-auto mt-3 flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="leaguePills"></div>
+  </header>
+
+  <!-- Toast Bildirimi -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-medium text-white shadow-2xl max-w-[90vw] text-center"></div>
+
+  <!-- CLV Modal -->
+  <div id="clvModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="clvModalTitle" class="text-sm font-extrabold text-white">Kapanış Oranı (CLV)</h3>
+        <button id="btnCloseClvModal" class="text-xs text-slate-400 hover:text-white font-bold">Kapat</button>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-xs">
+        <select id="clvSide" class="bg-slate-800 border border-slate-700 rounded-xl px-2 py-2 text-white">
+          <option value="ml1">Taraf: MS 1</option>
+          <option value="ml2">Taraf: MS 2</option>
+          <option value="over">Taraf: Üst</option>
+          <option value="under">Taraf: Alt</option>
+        </select>
+        <input id="clvOpen" inputmode="decimal" placeholder="Alınan Oran" class="bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-white" />
+        <input id="clvClose" inputmode="decimal" placeholder="Kapanış Oranı" class="bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-white" />
+      </div>
+      <button id="btnSaveClvModal" class="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">🔒 CLV Kaydet</button>
+    </div>
+  </div>
+
+  <main class="max-w-xl mx-auto px-3.5 pt-4 space-y-4">
+
+    <!-- SEKME 1: GÜNCEL MAÇLAR & TAHMİNLER -->
+    <section id="tab-matches" class="space-y-4">
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3.5 flex items-center justify-between gap-2">
+        <div>
+          <span id="leagueBadge" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">SULTANLAR</span>
+          <h2 id="leagueFullName" class="text-sm font-bold text-white mt-1">Türkiye Sultanlar Ligi (Kadınlar)</h2>
+          <p id="leagueMeta" class="text-xs text-slate-400 mt-0.5">5 Set (3 Kazanan) • Set Skoru &amp; Toplam Sayı Motoru</p>
+        </div>
+        <button id="btnNewCustomMatch" class="shrink-0 px-3 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-600 active:scale-95 transition text-xs font-bold text-slate-950">
+          + Maç Ekle
+        </button>
+      </div>
+
+      <!-- Canlı Set & Sayı Hesaplayıcı -->
+      <details class="rounded-2xl bg-slate-900 border border-slate-800 p-3 text-xs space-y-2">
+        <summary class="font-bold text-emerald-300 cursor-pointer">⚡ Canlı Set &amp; Sayı Projeksiyonu (Elle Giriş)</summary>
+        <div class="grid grid-cols-4 gap-2 pt-2">
+          <label class="text-slate-400">Ev Set<input id="lvSetH" type="number" min="0" max="2" value="0" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-white" /></label>
+          <label class="text-slate-400">Dep Set<input id="lvSetA" type="number" min="0" max="2" value="0" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-white" /></label>
+          <label class="text-slate-400">Set Sayı (E)<input id="lvPtsH" type="number" min="0" value="12" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-white" /></label>
+          <label class="text-slate-400">Set Sayı (D)<input id="lvPtsA" type="number" min="0" value="10" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-white" /></label>
+        </div>
+        <div id="lvOut" class="pt-1 text-xs text-slate-200"></div>
+      </details>
+
+      <!-- Filtre -->
+      <div class="flex items-center justify-between gap-2 rounded-2xl bg-slate-900 border border-slate-800 px-3 py-2 text-xs">
+        <span class="text-slate-300 font-semibold">📐 İstatistik Eşleşme Filtresi</span>
+        <button id="btnOnlyMatched" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 font-bold">Tümü</button>
+      </div>
+
+      <!-- Maç Kartları -->
+      <div id="matchList" class="space-y-3"></div>
+
+      <!-- Aktif Maç Tahmin Raporu -->
+      <div id="analysisResultPanel" class="hidden space-y-3">
+        <div class="rounded-2xl bg-gradient-to-b from-slate-900 to-slate-900/90 border border-slate-800 p-4 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-semibold text-cyan-400 uppercase tracking-wider" id="resLeagueTag">VOLEYBOL MAÇ TAHMİNİ</span>
+              <h3 class="text-base font-extrabold text-white mt-0.5" id="resMatchTitle">Takım A vs Takım B</h3>
+            </div>
+            <span id="resSetsBadge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-semibold text-slate-300 border border-slate-700">Bekl. Set: 4.1</span>
+          </div>
+
+          <div class="rounded-xl bg-slate-800/80 border border-slate-700/70 p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-300 uppercase tracking-wider">Maç Sonucu Tahmini</span>
+              <span id="resWinnerPick" class="font-extrabold text-emerald-400">MS 1 (%68.4)</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-900 overflow-hidden flex">
+              <div id="resWinBarHome" class="bg-cyan-500 h-full transition-all" style="width: 65%"></div>
+              <div id="resWinBarAway" class="bg-rose-500 h-full transition-all" style="width: 35%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span id="resHomeWinLabel">Ev: %65</span>
+              <span id="resSetProbLabel" class="font-semibold text-white">Tek Set Alma (Ev): %62</span>
+              <span id="resAwayWinLabel">Dep: %35</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl bg-slate-800/70 p-2.5 border border-slate-700/60">
+              <div class="text-[10px] text-slate-400 uppercase">Tahmini Toplam</div>
+              <div id="resTotalPts" class="text-lg font-extrabold text-emerald-400 mt-0.5">179.4</div>
+            </div>
+            <div class="rounded-xl bg-slate-800/70 p-2.5 border border-slate-700/60">
+              <div class="text-[10px] text-slate-400 uppercase">En Olası Skor</div>
+              <div id="resBestScore" class="text-lg font-extrabold text-white mt-0.5">3 - 1</div>
+            </div>
+            <div class="rounded-xl bg-slate-800/70 p-2.5 border border-slate-700/60">
+              <div class="text-[10px] text-slate-400 uppercase">5. Set (Tie-Break)</div>
+              <div id="resTieBreak" class="text-lg font-extrabold text-amber-400 mt-0.5">%24</div>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Tam Set Skoru Olasılıkları</h4>
+            <div id="resScoreGrid" class="grid grid-cols-3 gap-2"></div>
+          </div>
+
+          <div class="space-y-2">
+            <h4 class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Önerilen Bahisler (+EV &amp; Kelly)</h4>
+            <div id="resValueBets" class="space-y-2"></div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-800">
+            <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Set Skoru Dağılım Grafiği</h4>
+            <div class="relative h-48 w-full"><canvas id="simChart"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKME 2: ÖZEL MAÇ ANALİZİ -->
+    <section id="tab-simulator" class="hidden space-y-4">
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-extrabold text-white">Özel Voleybol Maç Tahmini</h2>
+            <p class="text-xs text-slate-400">Hücum/Savunma gücü ve büro baremlerini gir</p>
+          </div>
+          <select id="simLeagueSelect" class="bg-slate-800 border border-slate-700 text-xs font-bold text-white rounded-xl px-2.5 py-2"></select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-2 rounded-xl bg-slate-800/50 p-3 border border-slate-700/50">
+            <div class="text-[11px] font-bold text-cyan-400 uppercase">Ev Sahibi</div>
+            <input id="inHomeName" type="text" value="VakıfBank" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white" />
+            <div class="grid grid-cols-2 gap-1.5">
+              <div><label class="text-[10px] text-slate-400">Hücum</label><input id="inHomeOff" type="number" step="0.1" value="114.5" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white" /></div>
+              <div><label class="text-[10px] text-slate-400">Savunma</label><input id="inHomeDef" type="number" step="0.1" value="90.0" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white" /></div>
+            </div>
+          </div>
+          <div class="space-y-2 rounded-xl bg-slate-800/50 p-3 border border-slate-700/50">
+            <div class="text-[11px] font-bold text-rose-400 uppercase">Deplasman</div>
+            <input id="inAwayName" type="text" value="Eczacıbaşı Dynavit" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white" />
+            <div class="grid grid-cols-2 gap-1.5">
+              <div><label class="text-[10px] text-slate-400">Hücum</label><input id="inAwayOff" type="number" step="0.1" value="113.8" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white" /></div>
+              <div><label class="text-[10px] text-slate-400">Savunma</label><input id="inAwayDef" type="number" step="0.1" value="91.2" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white" /></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div class="rounded-xl bg-slate-800/60 p-2.5 border border-slate-700/60">
+            <label class="text-[10px] font-bold text-slate-400">MS 1 / MS 2 Oranları</label>
+            <div class="flex gap-1.5 mt-1">
+              <input id="inMl1" type="number" step="0.01" value="1.65" class="w-1/2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white" />
+              <input id="inMl2" type="number" step="0.01" value="2.15" class="w-1/2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white" />
+            </div>
+          </div>
+          <div class="rounded-xl bg-slate-800/60 p-2.5 border border-slate-700/60">
+            <label class="text-[10px] font-bold text-slate-400">Toplam Sayı Barem (Ü/A)</label>
+            <div class="flex gap-1 mt-1">
+              <input id="inLineFull" type="number" step="0.5" value="182.5" class="w-1/2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold text-white" />
+              <input id="inOddsOver" type="number" step="0.01" value="1.85" class="w-1/4 bg-slate-900 border border-slate-700 rounded-lg px-1 py-1.5 text-xs text-emerald-400" />
+              <input id="inOddsUnder" type="number" step="0.01" value="1.85" class="w-1/4 bg-slate-900 border border-slate-700 rounded-lg px-1 py-1.5 text-xs text-rose-400" />
+            </div>
+          </div>
+        </div>
+
+        <button id="btnRunCustomSim" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 font-extrabold text-sm text-white shadow-lg shadow-cyan-500/20">
+          Bilimsel Voleybol Tahminini Hesapla
+        </button>
+      </div>
+    </section>
+
+    <!-- SEKME 3: KASA, CLV & KUPON -->
+    <section id="tab-bankroll" class="hidden space-y-4">
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-extrabold text-white">Kasa, CLV &amp; Çeyrek Kelly</h2>
+            <p class="text-xs text-slate-400">Maksimum %3 / bahis risk kontrolü</p>
+          </div>
+          <i data-lucide="wallet" class="w-5 h-5 text-emerald-400"></i>
+        </div>
+        <div id="clvSummaryBox" class="rounded-xl bg-slate-800/70 border border-slate-700/70 p-3 text-xs text-slate-300">
+          CLV Kaydı: 0 maç • Ort. CLV: -
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="flex-1"><label class="text-[11px] text-slate-400">Toplam Kasa (TL)</label><input id="inBankroll" type="number" value="10000" step="500" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white" /></div>
+          <div class="w-32"><label class="text-[11px] text-slate-400">Min. EV Eşiği</label><select id="inMinEv" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-sm font-bold text-white"><option value="0.02">%2.0</option><option value="0.03" selected>%3.0</option><option value="0.05">%5.0</option></select></div>
+        </div>
+      </div>
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Kayıtlı Değer Bahislerim</h3>
+          <button id="btnClearSlip" class="text-xs text-rose-400 font-semibold hover:underline">Temizle</button>
+        </div>
+        <div id="savedBetsList" class="space-y-2 text-xs text-slate-400"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Alt Mobil Navigasyon -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800 safe-bottom">
+    <div class="max-w-xl mx-auto grid grid-cols-3 h-16">
+      <button data-tab="matches" class="nav-btn flex flex-col items-center justify-center gap-1 text-cyan-400 font-bold"><i data-lucide="trophy" class="w-5 h-5"></i><span class="text-[10px]">Maçlar</span></button>
+      <button data-tab="simulator" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium"><i data-lucide="sliders" class="w-5 h-5"></i><span class="text-[10px]">Özel Maç</span></button>
+      <button data-tab="bankroll" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium"><i data-lucide="wallet" class="w-5 h-5"></i><span class="text-[10px]">Kasa</span></button>
+    </div>
+  </nav>
+
+<script>
+const loadStore = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
+const CLV_KEY = 'volleysci_clv_v1';
+let ACTIVE_CLV_ID = null;
+let ONLY_MATCHED = false;
+let simChart = null;
+
+const LEAGUES = {
+  SULTANLAR: { code: 'SULTANLAR', name: 'Türkiye Sultanlar Ligi (K)', hca: 1.8, avgSetPts: 44.5 },
+  EFELER: { code: 'EFELER', name: 'Türkiye Efeler Ligi (E)', hca: 2.0, avgSetPts: 45.8 },
+  SERIE_A1_W: { code: 'SERIE_A1_W', name: 'İtalya Serie A1 (K)', hca: 1.7, avgSetPts: 44.2 },
+  SUPERLEGA_M: { code: 'SUPERLEGA_M', name: 'İtalya SuperLega (E)', hca: 2.1, avgSetPts: 46.2 },
+  PLUSLIGA: { code: 'PLUSLIGA', name: 'Polonya PlusLiga (E)', hca: 2.0, avgSetPts: 45.6 },
+  CL_WOMEN: { code: 'CL_WOMEN', name: 'CEV Şampiyonlar Ligi (K)', hca: 1.6, avgSetPts: 44.0 },
+  CL_MEN: { code: 'CL_MEN', name: 'CEV Şampiyonlar Ligi (E)', hca: 1.9, avgSetPts: 45.5 }
+};
+
+const INITIAL_MATCHES = [
+  { id: 'v1', league: 'SULTANLAR', time: 'Bugün • 19:00 TSİ', hasStats: true, home: { name: 'VakıfBank', off: 114.5, def: 90.0 }, away: { name: 'Eczacıbaşı Dynavit', off: 113.8, def: 91.2 }, markets: { ml1: 1.75, ml2: 2.05, totalLine: 182.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v2', league: 'SULTANLAR', time: 'Bugün • 20:00 TSİ', hasStats: true, home: { name: 'Fenerbahçe Medicana', off: 115.0, def: 90.5 }, away: { name: 'THY', off: 106.5, def: 96.8 }, markets: { ml1: 1.25, ml2: 3.60, totalLine: 162.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v3', league: 'EFELER', time: 'Yarın • 17:00 TSİ', hasStats: true, home: { name: 'Ziraat Bankkart', off: 113.5, def: 91.0 }, away: { name: 'Halkbank', off: 114.0, def: 91.5 }, markets: { ml1: 1.85, ml2: 1.92, totalLine: 185.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v4', league: 'SERIE_A1_W', time: 'Yarın • 20:30 TSİ', hasStats: true, home: { name: 'Imoco Conegliano', off: 118.0, def: 87.5 }, away: { name: 'Savino Del Bene Scandicci', off: 112.8, def: 92.0 }, markets: { ml1: 1.20, ml2: 4.10, totalLine: 160.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v5', league: 'SUPERLEGA_M', time: 'Yarın • 21:00 TSİ', hasStats: true, home: { name: 'Sir Susa Vim Perugia', off: 116.5, def: 89.0 }, away: { name: 'Itas Trentino', off: 114.2, def: 90.8 }, markets: { ml1: 1.55, ml2: 2.35, totalLine: 184.5, overOdds: 1.85, underOdds: 1.85 } }
+];
+
+let state = {
+  activeLeague: 'SULTANLAR',
+  matches: JSON.parse(JSON.stringify(INITIAL_MATCHES)),
+  savedBets: loadStore('volleysci_bets_v1', [])
+};
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.remove('hidden');
+  clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.add('hidden'), 2600);
+}
+
+// Normal CDF yaklaşımı (Toplam sayı Üst/Alt için)
+function phi(z) {
+  const t = 1 / (1 + 0.2316419 * Math.abs(z));
+  const p = 0.3989423 * Math.exp(-z * z / 2) * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+  return z > 0 ? 1 - p : p;
+}
+
+// ==================== BİLİMSEL VOLEYBOL TAHMİN MOTORU ====================
+function predictVolleyMatch(m) {
+  const l = LEAGUES[m.league] || LEAGUES.SULTANLAR;
+  const hStr = ((m.home.off || 105) - (m.home.def || 95)) + l.hca;
+  const aStr = (m.away.off || 105) - (m.away.def || 95);
+  const diff = hStr - aStr;
+
+  // Tek set kazanma olasılığı (Lojistik model)
+  const pSet = 1 / (1 + Math.exp(-diff / 11.5));
+  const q = 1 - pSet;
+
+  // Tam 5 setlik (3 kazanan) olasılıklar: Negatif Binom
+  const p30 = Math.pow(pSet, 3);
+  const p31 = 3 * Math.pow(pSet, 3) * q;
+  const p32 = 6 * Math.pow(pSet, 3) * Math.pow(q, 2);
+  const p03 = Math.pow(q, 3);
+  const p13 = 3 * Math.pow(q, 3) * pSet;
+  const p23 = 6 * Math.pow(q, 3) * Math.pow(pSet, 2);
+
+  const pHomeWin = p30 + p31 + p32;
+  const pAwayWin = p03 + p13 + p23;
+  const expSets = 3 * (p30 + p03) + 4 * (p31 + p13) + 5 * (p32 + p23);
+  const tieBreakProb = p32 + p23;
+
+  // Toplam sayı projeksiyonu (5. set ortalama ~25-26 sayı)
+  const expTotalPts = (3 * l.avgSetPts) * (p30 + p03)
+    + (4 * l.avgSetPts) * (p31 + p13)
+    + (4 * l.avgSetPts + 25.5) * (p32 + p23);
+
+  const scores = [
+    { label: '3 - 0', p: p30 },
+    { label: '3 - 1', p: p31 },
+    { label: '3 - 2', p: p32 },
+    { label: '2 - 3', p: p23 },
+    { label: '1 - 3', p: p13 },
+    { label: '0 - 3', p: p03 }
+  ];
+  const bestScore = [...scores].sort((a, b) => b.p - a.p)[0].label;
+
+  // +EV & Çeyrek Kelly önerileri
+  const mk = m.markets || {};
+  const minEv = Number(document.getElementById('inMinEv')?.value || 0.03);
+  const recs = [];
+  const check = (market, pick, line, odds, prob) => {
+    if (!odds || odds <= 1) return;
+    const ev = prob * odds - 1;
+    if (ev >= minEv) {
+      recs.push({ market, pick, line, odds, prob: prob * 100, ev: ev * 100, stakePct: Math.min(3, (ev / (odds - 1)) * 25) });
+    }
+  };
+  check('Maç Sonucu', 'MS 1', '', mk.ml1, pHomeWin);
+  check('Maç Sonucu', 'MS 2', '', mk.ml2, pAwayWin);
+  if (mk.totalLine > 100) {
+    const pOver = phi((expTotalPts - mk.totalLine) / 22.0);
+    check('Toplam Sayı', 'ÜST', mk.totalLine, mk.overOdds, pOver);
+    check('Toplam Sayı', 'ALT', mk.totalLine, mk.underOdds, 1 - pOver);
+  }
+  recs.sort((a, b) => b.ev - a.ev);
+
+  return { league: l, home: m.home.name, away: m.away.name, pSet, pHomeWin, pAwayWin, expSets, tieBreakProb, expTotalPts, bestScore, scores, recs };
+}
+
+function renderLeaguePills() {
+  const el = document.getElementById('leaguePills');
+  el.innerHTML = Object.keys(LEAGUES).map(code => {
+    const active = state.activeLeague === code;
+    return `<button data-league="${code}" class="league-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition ${
+      active ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+    }">${LEAGUES[code].name.split(' ')[0]} ${code.includes('W') || code === 'SULTANLAR' ? '(K)' : '(E)'}</button>`;
+  }).join('');
+  el.querySelectorAll('.league-pill').forEach(btn => {
+    btn.onclick = () => {
+      state.activeLeague = btn.dataset.league;
+      document.getElementById('analysisResultPanel').classList.add('hidden');
+      renderLeaguePills(); renderLeagueHeader(); renderMatchList();
+    };
+  });
+}
+
+function renderLeagueHeader() {
+  const l = LEAGUES[state.activeLeague];
+  document.getElementById('leagueBadge').textContent = l.code;
+  document.getElementById('leagueFullName').textContent = l.name;
+  document.getElementById('leagueMeta').textContent = `Set Başı Ort: ${l.avgSetPts} Sayı • Ev Avantajı: +${l.hca}`;
+}
+
+function renderMatchList() {
+  const list = document.getElementById('matchList');
+  const clv = loadStore(CLV_KEY, {});
+  const arr = state.matches.filter(m => m.league === state.activeLeague && (!ONLY_MATCHED || m.hasStats));
+  if (!arr.length) {
+    list.innerHTML = `<div class="rounded-2xl bg-slate-900/70 border border-dashed border-slate-700 p-6 text-center text-xs text-slate-400">Bu ligde güncel maç bulunamadı. <b>"+ Maç Ekle"</b> ile manuel analiz yapabilirsin.</div>`;
+    return;
+  }
+  list.innerHTML = arr.map(m => {
+    const mk = m.markets || {};
+    const c = clv[m.id];
+    return `
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between text-[11px] text-slate-400">
+          <span class="font-semibold text-cyan-400">${m.time}</span>
+          <div class="flex gap-1.5">
+            ${m.hasStats ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 font-semibold">📐 İst. Var</span>' : ''}
+            ${c ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">CLV ${c.clvPct >= 0 ? '+' : ''}${c.clvPct}%</span>` : ''}
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex-1">
+            <div class="text-sm font-bold text-white">${m.home.name}</div>
+            <div class="text-sm font-bold text-slate-300 mt-0.5">${m.away.name}</div>
+          </div>
+          <div class="text-right text-xs pl-2 border-l border-slate-800">
+            <div class="text-slate-400">MS: <strong class="text-white">${mk.ml1 ?? '-'} / ${mk.ml2 ?? '-'}</strong></div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Barem: <strong class="text-emerald-400">${mk.totalLine ?? '-'}</strong></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button data-id="${m.id}" class="btn-analyze col-span-2 py-2.5 rounded-xl bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-white font-bold text-xs transition border border-slate-700">Tahmin Al</button>
+          <button data-clv="${m.id}" class="btn-clv py-2.5 rounded-xl bg-slate-800 text-emerald-300 font-bold text-xs border border-emerald-500/30">🔒 CLV</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  list.querySelectorAll('.btn-analyze').forEach(b => {
+    b.onclick = () => {
+      const m = state.matches.find(x => x.id === b.dataset.id);
+      if (m) renderAnalysis(predictVolleyMatch(m));
+    };
+  });
+  list.querySelectorAll('.btn-clv').forEach(b => {
+    b.onclick = () => {
+      ACTIVE_CLV_ID = b.dataset.clv;
+      document.getElementById('clvModal').classList.remove('hidden');
+    };
+  });
+}
+
+function renderAnalysis(res) {
+  const p = document.getElementById('analysisResultPanel');
+  p.classList.remove('hidden');
+  document.getElementById('resLeagueTag').textContent = `${res.league.code} BİLİMSEL VOLEYBOL ANALİZİ`;
+  document.getElementById('resMatchTitle').textContent = `${res.home} vs ${res.away}`;
+  document.getElementById('resSetsBadge').textContent = `Bekl. Set: ${res.expSets.toFixed(2)}`;
+  const hFav = res.pHomeWin >= res.pAwayWin;
+  document.getElementById('resWinnerPick').textContent = hFav
+    ? `MS 1 (%${(res.pHomeWin * 100).toFixed(1)})`
+    : `MS 2 (%${(res.pAwayWin * 100).toFixed(1)})`;
+  document.getElementById('resWinBarHome').style.width = `${(res.pHomeWin * 100).toFixed(1)}%`;
+  document.getElementById('resWinBarAway').style.width = `${(res.pAwayWin * 100).toFixed(1)}%`;
+  document.getElementById('resHomeWinLabel').textContent = `Ev: %${(res.pHomeWin * 100).toFixed(0)}`;
+  document.getElementById('resAwayWinLabel').textContent = `Dep: %${(res.pAwayWin * 100).toFixed(0)}`;
+  document.getElementById('resSetProbLabel').textContent = `Tek Set (Ev): %${(res.pSet * 100).toFixed(0)}`;
+  document.getElementById('resTotalPts').textContent = res.expTotalPts.toFixed(1);
+  document.getElementById('resBestScore').textContent = res.bestScore;
+  document.getElementById('resTieBreak').textContent = `%${(res.tieBreakProb * 100).toFixed(0)}`;
+
+  document.getElementById('resScoreGrid').innerHTML = res.scores.map(s => `
+    <div class="rounded-xl bg-slate-800/70 p-2 border border-slate-700/60 text-center">
+      <div class="text-xs font-extrabold text-white">${s.label}</div>
+      <div class="text-[11px] text-cyan-400 font-bold mt-0.5">%${(s.p * 100).toFixed(1)}</div>
+    </div>`).join('');
+
+  const vb = document.getElementById('resValueBets');
+  const bank = Number(document.getElementById('inBankroll').value || 10000);
+  if (res.recs.length) {
+    vb.innerHTML = res.recs.map((r, i) => `
+      <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3 flex items-center justify-between gap-2">
+        <div>
+          <div class="text-xs font-extrabold text-emerald-400">${r.market} • ${r.pick} ${r.line} <span class="text-white">@ ${r.odds.toFixed(2)}</span></div>
+          <div class="text-[11px] text-slate-300 mt-0.5">Olasılık: %${r.prob.toFixed(1)} | EV: <b>+${r.ev.toFixed(1)}%</b> | Kelly: ${Math.round(bank * r.stakePct / 100)} TL</div>
+        </div>
+        <button data-i="${i}" class="btn-add-slip px-2.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-[11px]">+ Ekle</button>
+      </div>`).join('');
+    vb.querySelectorAll('.btn-add-slip').forEach(btn => {
+      btn.onclick = () => {
+        const r = res.recs[Number(btn.dataset.i)];
+        state.savedBets.unshift({ match: `${res.home} - ${res.away}`, league: res.league.code, ...r });
+        localStorage.setItem('volleysci_bets_v1', JSON.stringify(state.savedBets));
+        showToast('Kupona eklendi!');
+      };
+    });
+  } else {
+    vb.innerHTML = `<div class="rounded-xl bg-slate-800/60 border border-slate-700 p-3 text-xs text-slate-300">Mevcut oranlarda +%3 EV eşiği aşılmadı. En yüksek olasılıklı skor: <b>${res.bestScore}</b>.</div>`;
+  }
+
+  const ctx = document.getElementById('simChart').getContext('2d');
+  if (simChart) simChart.destroy();
+  simChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: res.scores.map(x => x.label),
+      datasets: [{ data: res.scores.map(x => +(x.p * 100).toFixed(1)), backgroundColor: ['#06b6d4', '#0ea5e9', '#3b82f6', '#f43f5e', '#e11d48', '#be123c'], borderRadius: 6 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } }, x: { ticks: { color: '#e2e8f0', font: { weight: 'bold' } }, grid: { display: false } } } }
+  });
+  p.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function calcLiveVolley() {
+  const sH = Number(document.getElementById('lvSetH').value || 0);
+  const sA = Number(document.getElementById('lvSetA').value || 0);
+  const pH = Number(document.getElementById('lvPtsH').value || 0);
+  const pA = Number(document.getElementById('lvPtsA').value || 0);
+  const target = (sH === 2 && sA === 2) ? 15 : 25;
+  const pSetLive = 1 / (1 + Math.exp(-(pH - pA) / 4.2));
+  const remSetsEst = Math.max(1, 3 - Math.max(sH, sA));
+  document.getElementById('lvOut').innerHTML = `
+    <div class="rounded-lg bg-slate-800/80 border border-slate-700 p-2">
+      Bu seti kazanma: Ev <b class="text-cyan-400">%${(pSetLive * 100).toFixed(1)}</b> • Dep <b class="text-rose-400">%${((1 - pSetLive) * 100).toFixed(1)}</b>
+      &nbsp;|&nbsp; Hedef: <b>${target}</b> (En az ~${remSetsEst} set daha)
+    </div>`;
+}
+
+async function fetchStatsJson() {
+  try {
+    const r = await fetch(`./stats.json?t=${Date.now()}`);
+    if (!r.ok) throw new Error('stats.json bulunamadı');
+    const data = await r.json();
+    if (Array.isArray(data.matches) && data.matches.length > 0) {
+      state.matches = data.matches.map(m => ({
+        id: m.id, league: m.league,
+        time: m.commenceTime ? new Date(m.commenceTime).toLocaleString('tr-TR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' TSİ' : 'Güncel',
+        hasStats: !!m.hasStats,
+        home: { name: m.homeTeam, off: m.homeOff || 105, def: m.homeDef || 95 },
+        away: { name: m.awayTeam, off: m.awayOff || 105, def: m.awayDef || 95 },
+        markets: { ml1: m.ml1, ml2: m.ml2, totalLine: m.totalLine || 180.5, overOdds: m.overOdds || 1.85, underOdds: m.underOdds || 1.85 }
+      }));
+      renderMatchList();
+      showToast(`${data.matches.length} maç stats.json'dan yüklendi.`);
+    } else {
+      showToast('stats.json boş; varsayılan fikstür aktif.');
+    }
+  } catch (e) {
+    showToast('Varsayılan voleybol fikstürü aktif.');
+  }
+}
+
+function renderClvSummary() {
+  const arr = Object.values(loadStore(CLV_KEY, {}));
+  const box = document.getElementById('clvSummaryBox');
+  if (!arr.length) { box.textContent = 'CLV Kaydı: 0 maç • Ort. CLV: -'; return; }
+  const avg = arr.reduce((s, x) => s + Number(x.clvPct || 0), 0) / arr.length;
+  box.innerHTML = `CLV Kaydı: <b>${arr.length}</b> maç • Ort. CLV: <b class="${avg >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${avg >= 0 ? '+' : ''}${avg.toFixed(2)}%</b>`;
+}
+
+function renderSavedBets() {
+  const el = document.getElementById('savedBetsList');
+  const bank = Number(document.getElementById('inBankroll').value || 10000);
+  if (!state.savedBets.length) { el.innerHTML = `<p class="text-center py-4 text-slate-500">Henüz kupona eklenmiş tahmin yok.</p>`; return; }
+  el.innerHTML = state.savedBets.map(b => `
+    <div class="rounded-xl bg-slate-800/70 border border-slate-700 p-3 flex justify-between items-center">
+      <div><div class="text-[10px] font-bold text-cyan-400">${b.league} • ${b.match}</div><div class="text-xs font-extrabold text-white">${b.market}: ${b.pick} ${b.line} @ ${Number(b.odds).toFixed(2)}</div></div>
+      <div class="text-right"><div class="text-xs font-extrabold text-emerald-400">${Math.round(bank * b.stakePct / 100)} TL</div><div class="text-[10px] text-slate-400">EV: +${Number(b.ev).toFixed(1)}%</div></div>
+    </div>`).join('');
+}
+
+function switchTab(tab) {
+  ['matches', 'simulator', 'bankroll'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab));
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    const a = b.dataset.tab === tab;
+    b.classList.toggle('text-cyan-400', a); b.classList.toggle('font-bold', a);
+    b.classList.toggle('text-slate-400', !a);
+  });
+  if (tab === 'bankroll') { renderClvSummary(); renderSavedBets(); }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const sel = document.getElementById('simLeagueSelect');
+  sel.innerHTML = Object.keys(LEAGUES).map(c => `<option value="${c}">${LEAGUES[c].name}</option>`).join('');
+  document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+  document.getElementById('btnNewCustomMatch').onclick = () => switchTab('simulator');
+  document.getElementById('btnFetchLive').onclick = fetchStatsJson;
+  document.getElementById('btnOnlyMatched').onclick = () => {
+    ONLY_MATCHED = !ONLY_MATCHED;
+    document.getElementById('btnOnlyMatched').textContent = ONLY_MATCHED ? 'Sadece Eşleşen' : 'Tümü';
+    renderMatchList();
+  };
+  document.getElementById('btnCloseClvModal').onclick = () => document.getElementById('clvModal').classList.add('hidden');
+  document.getElementById('btnSaveClvModal').onclick = () => {
+    const open = Number(document.getElementById('clvOpen').value.replace(',', '.'));
+    const close = Number(document.getElementById('clvClose').value.replace(',', '.'));
+    if (!(open > 1 && close > 1)) return showToast('Geçerli oran girin.');
+    const s = loadStore(CLV_KEY, {});
+    s[ACTIVE_CLV_ID] = { side: document.getElementById('clvSide').value, open, close, clvPct: +(((open / close) - 1) * 100).toFixed(2) };
+    localStorage.setItem(CLV_KEY, JSON.stringify(s));
+    document.getElementById('clvModal').classList.add('hidden');
+    renderClvSummary(); renderMatchList(); showToast('CLV kaydedildi.');
+  };
+  document.getElementById('btnClearSlip').onclick = () => { state.savedBets = []; localStorage.removeItem('volleysci_bets_v1'); renderSavedBets(); };
+  document.getElementById('inBankroll').oninput = renderSavedBets;
+  document.getElementById('btnRunCustomSim').onclick = () => {
+    const m = {
+      league: sel.value,
+      home: { name: document.getElementById('inHomeName').value || 'Ev Sahibi', off: Number(document.getElementById('inHomeOff').value), def: Number(document.getElementById('inHomeDef').value) },
+      away: { name: document.getElementById('inAwayName').value || 'Deplasman', off: Number(document.getElementById('inAwayOff').value), def: Number(document.getElementById('inAwayDef').value) },
+      markets: { ml1: Number(document.getElementById('inMl1').value), ml2: Number(document.getElementById('inMl2').value), totalLine: Number(document.getElementById('inLineFull').value), overOdds: Number(document.getElementById('inOddsOver').value), underOdds: Number(document.getElementById('inOddsUnder').value) }
+    };
+    state.activeLeague = m.league;
+    renderLeaguePills(); renderLeagueHeader(); switchTab('matches');
+    renderAnalysis(predictVolleyMatch(m));
+  };
+  ['lvSetH', 'lvSetA', 'lvPtsH', 'lvPtsA'].forEach(id => document.getElementById(id).oninput = calcLiveVolley);
+
+  renderLeaguePills(); renderLeagueHeader(); renderMatchList(); calcLiveVolley(); renderClvSummary();
+  lucide.createIcons();
+});
+</script>
+</body>
+</html>
