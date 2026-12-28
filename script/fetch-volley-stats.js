@@ -53,6 +53,9 @@ const LEAGUE_MATCHERS = [
   { code: 'VNL_M', country: 'World', kw: ['nations league'] }
 ];
 
+const FINISHED_STATUSES = ['FT', 'AET', 'PEN', 'CANC', 'PST', 'ABD', 'AWD', 'WO', 'INTR'];
+const LIVE_STATUSES = ['S1', 'S2', 'S3', 'S4', 'S5', 'LIVE'];
+
 function mapLeagueCode(g) {
   const apiLeague = g.league;
   if (!apiLeague) return null;
@@ -202,6 +205,8 @@ async function main() {
     const allMatches = [];
     const unmatchedLeagues = new Set();
     let matchedOddsCount = 0;
+    let skippedFinished = 0;
+    const nowMs = Date.now();
 
     for (const date of dates) {
       console.log(`Tarih çekiliyor: ${date}`);
@@ -215,6 +220,23 @@ async function main() {
       }
 
       for (const g of games) {
+        const statusShort = String(g.status?.short || '').toUpperCase();
+        const isLive = LIVE_STATUSES.includes(statusShort);
+        const isFinished = FINISHED_STATUSES.includes(statusShort);
+
+        // Bitmiş, ertelenmiş veya iptal edilmiş maçları atla
+        if (isFinished) {
+          skippedFinished++;
+          continue;
+        }
+
+        // Canlı değilse ve başlama saati 2.5 saatten fazla geçmişse atla
+        const gameMs = g.date ? new Date(g.date).getTime() : NaN;
+        if (!isLive && !Number.isNaN(gameMs) && (nowMs - gameMs) > 2.5 * 60 * 60 * 1000) {
+          skippedFinished++;
+          continue;
+        }
+
         const leagueCode = mapLeagueCode(g);
         if (!leagueCode) {
           unmatchedLeagues.add(`${g.country?.name || g.league?.country?.name || '?'} - ${g.league?.name || '?'}`);
@@ -254,8 +276,6 @@ async function main() {
 
         const hSets = g.scores?.home;
         const aSets = g.scores?.away;
-        const statusShort = g.status?.short || '';
-        const isLive = ['S1', 'S2', 'S3', 'S4', 'S5', 'LIVE'].includes(statusShort);
         const liveScore = isLive && hSets !== null && aSets !== null ? `${hSets}-${aSets} (${statusShort})` : null;
 
         allMatches.push({
@@ -283,11 +303,12 @@ async function main() {
       updatedAt: new Date().toISOString(),
       count: allMatches.length,
       matchedOddsCount,
+      skippedFinished,
       matches: allMatches
     };
 
     fs.writeFileSync(outPath, JSON.stringify(payload, null, 2), 'utf8');
-    console.log(`Toplam ${allMatches.length} maç (${matchedOddsCount} oran eşleşmesi) stats.json dosyasına yazıldı.`);
+    console.log(`Toplam ${allMatches.length} maç (${matchedOddsCount} oran eşleşmesi, ${skippedFinished} bitmiş/geçmiş maç atlandı) stats.json dosyasına yazıldı.`);
   } catch (err) {
     console.error('Veri çekme hatası:', err.message);
     process.exit(1);
