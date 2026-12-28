@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T15:45:23.819Z",
+  "updatedAt": "2026-12-28T16:46:33.738Z",
   "count": 34,
   "matchedOddsCount": 0,
   "matches": [
@@ -47,7 +47,7 @@
       "id": "av_206424",
       "league": "CZE_EL_W",
       "commenceTime": "2026-12-28T18:00:00+03:00",
-      "liveScore": "1-0 (S2)",
+      "liveScore": null,
       "hasStats": false,
       "homeTeam": "VK Liberec W",
       "awayTeam": "Lvi Prague W",
@@ -67,7 +67,7 @@
       "id": "av_211847",
       "league": "RUS_SL_W",
       "commenceTime": "2026-12-28T18:00:00+03:00",
-      "liveScore": "1-0 (S2)",
+      "liveScore": null,
       "hasStats": false,
       "homeTeam": "Saratov W",
       "awayTeam": "Metar Chelyabinsk W",
@@ -87,7 +87,7 @@
       "id": "av_211848",
       "league": "RUS_SL_W",
       "commenceTime": "2026-12-28T18:00:00+03:00",
-      "liveScore": "0-1 (S2)",
+      "liveScore": null,
       "hasStats": false,
       "homeTeam": "Minchanka W",
       "awayTeam": "Dynamo Moscow W",
