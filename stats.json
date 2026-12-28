@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T13:59:32.254Z",
+  "updatedAt": "2026-12-28T14:54:19.338Z",
   "count": 34,
   "matchedOddsCount": 0,
   "matches": [
@@ -7,7 +7,7 @@
       "id": "av_211849",
       "league": "RUS_SL_W",
       "commenceTime": "2026-12-28T16:00:00+03:00",
-      "liveScore": "0-2 (S3)",
+      "liveScore": null,
       "hasStats": false,
       "homeTeam": "Omsk W",
       "awayTeam": "Odintsovo W",
@@ -27,7 +27,7 @@
       "id": "av_211845",
       "league": "RUS_SL_W",
       "commenceTime": "2026-12-28T16:30:00+03:00",
-      "liveScore": "0-1 (S2)",
+      "liveScore": "1-1 (S3)",
       "hasStats": false,
       "homeTeam": "Uralochka-NTMK W",
       "awayTeam": "Tulitsa W",
