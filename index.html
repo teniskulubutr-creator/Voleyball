@@ -295,6 +295,12 @@ let ONLY_MATCHED = false;
 let simChart = null;
 let autoRefreshTimer = null;
 
+function formatRelDate(dayOffset, hourMinute) {
+  const d = new Date();
+  d.setDate(d.getDate() + dayOffset);
+  return `${d.toLocaleDateString('tr-TR', { day: '2-digit', month: 'short' })} • ${hourMinute} TSİ`;
+}
+
 const LEAGUES = {
   // TÜRKİYE & AVRUPA KUPALARI
   SULTANLAR: { code: 'SULTANLAR', short: '🇹🇷 Sultanlar (K)', name: 'Türkiye Sultanlar Ligi (K)', hca: 1.8, avgSetPts: 44.5 },
@@ -350,17 +356,17 @@ const LEAGUES = {
 };
 
 const INITIAL_MATCHES = [
-  { id: 'v1', league: 'SULTANLAR', time: 'Bugün • 19:00 TSİ', hasStats: true, home: { name: 'VakıfBank', off: 114.5, def: 90.0 }, away: { name: 'Eczacıbaşı Dynavit', off: 113.8, def: 91.2 }, markets: { ml1: 1.75, ml2: 2.05, totalLine: 182.5, overOdds: 1.85, underOdds: 1.85 } },
-  { id: 'v2', league: 'SULTANLAR', time: 'Bugün • 20:00 TSİ', hasStats: true, home: { name: 'Fenerbahçe Medicana', off: 115.0, def: 90.5 }, away: { name: 'THY', off: 106.5, def: 96.8 }, markets: { ml1: 1.25, ml2: 3.60, hcpHome15: 1.52, hcpAway15: 2.35, totalLine: 162.5, overOdds: 1.85, underOdds: 1.85 } },
-  { id: 'v3', league: 'EFELER', time: 'Yarın • 17:00 TSİ', hasStats: true, home: { name: 'Ziraat Bankkart', off: 113.5, def: 91.0 }, away: { name: 'Halkbank', off: 114.0, def: 91.5 }, markets: { ml1: 1.85, ml2: 1.92, totalLine: 185.5, overOdds: 1.85, underOdds: 1.85 } },
-  { id: 'v4', league: 'SERIE_A1_W', time: 'Yarın • 20:30 TSİ', hasStats: true, home: { name: 'Imoco Conegliano', off: 118.0, def: 87.5 }, away: { name: 'Savino Del Bene Scandicci', off: 112.8, def: 92.0 }, markets: { ml1: 1.20, ml2: 4.10, hcpHome15: 1.45, hcpAway15: 2.55, totalLine: 160.5, overOdds: 1.85, underOdds: 1.85 } },
-  { id: 'v5', league: 'SUPERLEGA_M', time: 'Yarın • 21:00 TSİ', hasStats: true, home: { name: 'Sir Susa Vim Perugia', off: 116.5, def: 89.0 }, away: { name: 'Itas Trentino', off: 114.2, def: 90.8 }, markets: { ml1: 1.55, ml2: 2.35, totalLine: 184.5, overOdds: 1.85, underOdds: 1.85 } },
-  { id: 'v6', league: 'GER_BL_W', time: 'Yarın • 20:00 TSİ', hasStats: true, home: { name: 'Allianz MTV Stuttgart', off: 112.5, def: 91.0 }, away: { name: 'SSC Palmberg Schwerin', off: 111.0, def: 92.2 }, markets: { ml1: 1.62, ml2: 2.20, totalLine: 180.5, overOdds: 1.85, underOdds: 1.85 } },
-  { id: 'v7', league: 'RUS_SL_M', time: 'Yarın • 19:00 TSİ', hasStats: true, home: { name: 'Zenit Kazan', off: 117.0, def: 88.5 }, away: { name: 'Dinamo Moskova', off: 113.5, def: 91.0 }, markets: { ml1: 1.38, ml2: 2.85, totalLine: 175.5, overOdds: 1.85, underOdds: 1.85 } },
-  { id: 'v8', league: 'BRA_SL_W', time: 'Yarın • 02:30 TSİ', hasStats: true, home: { name: 'Dentil Praia Clube', off: 114.0, def: 90.0 }, away: { name: 'Gerdau Minas', off: 113.2, def: 90.8 }, markets: { ml1: 1.78, ml2: 1.98, totalLine: 183.5, overOdds: 1.85, underOdds: 1.85 } },
-  { id: 'v9', league: 'FRA_LA_M', time: 'Yarın • 22:00 TSİ', hasStats: true, home: { name: 'Tours VB', off: 113.0, def: 91.5 }, away: { name: 'Chaumont VB 52', off: 111.8, def: 92.5 }, markets: { ml1: 1.65, ml2: 2.15, totalLine: 182.5, overOdds: 1.85, underOdds: 1.85 } },
-  { id: 'v10', league: 'CHN_CVL_W', time: 'Yarın • 14:30 TSİ', hasStats: true, home: { name: 'Tianjin Bohai Bank', off: 115.5, def: 89.2 }, away: { name: 'Shanghai Bright Ubest', off: 112.0, def: 92.0 }, markets: { ml1: 1.42, ml2: 2.70, totalLine: 174.5, overOdds: 1.85, underOdds: 1.85 } },
-  { id: 'v11', league: 'CZE_EL_M', time: 'Yarın • 20:00 TSİ', hasStats: true, home: { name: 'České Budějovice', off: 111.5, def: 92.0 }, away: { name: 'VK Lvi Praha', off: 112.2, def: 91.8 }, markets: { ml1: 1.95, ml2: 1.80, totalLine: 184.5, overOdds: 1.85, underOdds: 1.85 } }
+  { id: 'v1', league: 'SULTANLAR', time: formatRelDate(0, '19:00'), hasStats: true, home: { name: 'VakıfBank', off: 114.5, def: 90.0 }, away: { name: 'Eczacıbaşı Dynavit', off: 113.8, def: 91.2 }, markets: { ml1: 1.75, ml2: 2.05, totalLine: 182.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v2', league: 'SULTANLAR', time: formatRelDate(0, '20:00'), hasStats: true, home: { name: 'Fenerbahçe Medicana', off: 115.0, def: 90.5 }, away: { name: 'THY', off: 106.5, def: 96.8 }, markets: { ml1: 1.25, ml2: 3.60, hcpHome15: 1.52, hcpAway15: 2.35, totalLine: 162.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v3', league: 'EFELER', time: formatRelDate(1, '17:00'), hasStats: true, home: { name: 'Ziraat Bankkart', off: 113.5, def: 91.0 }, away: { name: 'Halkbank', off: 114.0, def: 91.5 }, markets: { ml1: 1.85, ml2: 1.92, totalLine: 185.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v4', league: 'SERIE_A1_W', time: formatRelDate(1, '20:30'), hasStats: true, home: { name: 'Imoco Conegliano', off: 118.0, def: 87.5 }, away: { name: 'Savino Del Bene Scandicci', off: 112.8, def: 92.0 }, markets: { ml1: 1.20, ml2: 4.10, hcpHome15: 1.45, hcpAway15: 2.55, totalLine: 160.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v5', league: 'SUPERLEGA_M', time: formatRelDate(1, '21:00'), hasStats: true, home: { name: 'Sir Susa Vim Perugia', off: 116.5, def: 89.0 }, away: { name: 'Itas Trentino', off: 114.2, def: 90.8 }, markets: { ml1: 1.55, ml2: 2.35, totalLine: 184.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v6', league: 'GER_BL_W', time: formatRelDate(1, '20:00'), hasStats: true, home: { name: 'Allianz MTV Stuttgart', off: 112.5, def: 91.0 }, away: { name: 'SSC Palmberg Schwerin', off: 111.0, def: 92.2 }, markets: { ml1: 1.62, ml2: 2.20, totalLine: 180.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v7', league: 'RUS_SL_M', time: formatRelDate(1, '19:00'), hasStats: true, home: { name: 'Zenit Kazan', off: 117.0, def: 88.5 }, away: { name: 'Dinamo Moskova', off: 113.5, def: 91.0 }, markets: { ml1: 1.38, ml2: 2.85, totalLine: 175.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v8', league: 'BRA_SL_W', time: formatRelDate(1, '02:30'), hasStats: true, home: { name: 'Dentil Praia Clube', off: 114.0, def: 90.0 }, away: { name: 'Gerdau Minas', off: 113.2, def: 90.8 }, markets: { ml1: 1.78, ml2: 1.98, totalLine: 183.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v9', league: 'FRA_LA_M', time: formatRelDate(1, '22:00'), hasStats: true, home: { name: 'Tours VB', off: 113.0, def: 91.5 }, away: { name: 'Chaumont VB 52', off: 111.8, def: 92.5 }, markets: { ml1: 1.65, ml2: 2.15, totalLine: 182.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v10', league: 'CHN_CVL_W', time: formatRelDate(1, '14:30'), hasStats: true, home: { name: 'Tianjin Bohai Bank', off: 115.5, def: 89.2 }, away: { name: 'Shanghai Bright Ubest', off: 112.0, def: 92.0 }, markets: { ml1: 1.42, ml2: 2.70, totalLine: 174.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v11', league: 'CZE_EL_M', time: formatRelDate(1, '20:00'), hasStats: true, home: { name: 'České Budějovice', off: 111.5, def: 92.0 }, away: { name: 'VK Lvi Praha', off: 112.2, def: 91.8 }, markets: { ml1: 1.95, ml2: 1.80, totalLine: 184.5, overOdds: 1.85, underOdds: 1.85 } }
 ];
 
 let state = {
@@ -811,6 +817,7 @@ window.addEventListener('DOMContentLoaded', () => {
   ['lvSetH', 'lvSetA', 'lvPtsH', 'lvPtsA'].forEach(id => document.getElementById(id).oninput = calcLiveVolley);
 
   renderLeaguePills(); renderLeagueHeader(); renderMatchList(); calcLiveVolley(); renderClvSummary();
+  fetchStatsJson();
   lucide.createIcons();
 });
 </script>
