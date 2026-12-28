@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T08:43:08.727Z",
+  "updatedAt": "2026-12-28T09:20:50.448Z",
   "count": 44,
   "matchedOddsCount": 0,
   "matches": [
@@ -19,9 +19,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 178.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_211845",
@@ -39,9 +39,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 178.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_206424",
@@ -59,9 +59,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 178.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_211847",
@@ -79,9 +79,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 178.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_211848",
@@ -99,9 +99,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 178.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_208077",
@@ -119,9 +119,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 178.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_206264",
@@ -139,9 +139,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 182.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_206266",
@@ -159,9 +159,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 182.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_206267",
@@ -179,9 +179,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 182.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_206268",
@@ -199,9 +199,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 182.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_206269",
@@ -219,9 +219,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 182.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_206420",
@@ -239,9 +239,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 178.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_206422",
@@ -259,9 +259,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 178.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_206423",
@@ -279,9 +279,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 178.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_206425",
@@ -299,9 +299,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 178.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_206265",
@@ -319,9 +319,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 182.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_207188",
@@ -339,9 +339,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 182.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_207189",
@@ -359,9 +359,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 182.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_213446",
@@ -379,9 +379,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 178.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_219511",
@@ -399,9 +399,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 182.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_219512",
@@ -419,9 +419,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 182.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_210796",
@@ -439,9 +439,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 182.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_210798",
@@ -459,9 +459,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 182.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_208078",
@@ -479,9 +479,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 178.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_208079",
@@ -499,9 +499,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 178.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_208080",
@@ -519,9 +519,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 178.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_208081",
@@ -539,9 +539,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 178.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_208228",
@@ -559,9 +559,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 178.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_210797",
@@ -579,9 +579,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 182.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_210873",
@@ -599,9 +599,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 178.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_218780",
@@ -619,9 +619,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 178.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_219514",
@@ -639,9 +639,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 182.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_207190",
@@ -659,9 +659,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 182.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_207191",
@@ -679,9 +679,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 182.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_208229",
@@ -699,9 +699,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 178.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_210874",
@@ -719,9 +719,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 178.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_213846",
@@ -739,9 +739,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 178.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_218217",
@@ -759,9 +759,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 178.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_213847",
@@ -779,9 +779,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 178.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_213848",
@@ -799,9 +799,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 178.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_213849",
@@ -819,9 +819,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 178.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_207192",
@@ -839,9 +839,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 182.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_213850",
@@ -859,9 +859,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 178.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "id": "av_220509",
@@ -879,9 +879,9 @@
       "ml2": null,
       "hcpHome15": null,
       "hcpAway15": null,
-      "totalLine": 182.5,
-      "overOdds": 1.85,
-      "underOdds": 1.85
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
     }
   ]
 }
