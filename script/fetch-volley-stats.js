@@ -15,68 +15,72 @@ const LEAGUE_MATCHERS = [
   { code: 'CEV_CUP_M', country: 'Europe', kw: ['cev cup'] },
 
   { code: 'SERIE_A1_W', country: 'Italy', kw: ['serie a1 women', 'serie a1'] },
-  { code: 'SUPERLEGA_M', country: 'Italy', kw: ['superlega', 'serie a1'] },
-  { code: 'PLUSLIGA', country: 'Poland', kw: ['plusliga'] },
-  { code: 'TAURON_W', country: 'Poland', kw: ['tauron', 'liga women'] },
+  { code: 'SUPERLEGA_M', country: 'Italy', kw: ['superlega', 'serie a1', 'coppa italia a1', 'a1'] },
+  { code: 'PLUSLIGA', country: 'Poland', kw: ['plusliga', 'polish cup'] },
+  { code: 'TAURON_W', country: 'Poland', kw: ['tauron', 'liga women', 'polish cup women'] },
 
-  { code: 'GER_BL_W', country: 'Germany', kw: ['bundesliga women', '1. bundesliga women', 'bundesliga'] },
-  { code: 'GER_BL_M', country: 'Germany', kw: ['bundesliga'] },
+  { code: 'GER_BL_W', country: 'Germany', kw: ['1. bundesliga women', 'bundesliga women'] },
+  { code: 'GER_BL_M', country: 'Germany', kw: ['1. bundesliga', 'bundesliga'] },
 
-  { code: 'RUS_SL_W', country: 'Russia', kw: ['superliga', 'superleague', 'super league'] },
-  { code: 'RUS_SL_M', country: 'Russia', kw: ['superliga', 'superleague', 'super league'] },
+  { code: 'RUS_SL_W', country: 'Russia', kw: ['superleague women', 'superliga women'] },
+  { code: 'RUS_SL_M', country: 'Russia', kw: ['superleague', 'superliga'] },
 
-  { code: 'BRA_SL_W', country: 'Brazil', kw: ['superliga', 'superleague'] },
-  { code: 'BRA_SL_M', country: 'Brazil', kw: ['superliga', 'superleague'] },
+  { code: 'BRA_SL_W', country: 'Brazil', kw: ['superliga women', 'superliga'] },
+  { code: 'BRA_SL_M', country: 'Brazil', kw: ['superliga'] },
 
-  { code: 'CZE_EL_W', country: 'Czech-Republic', kw: ['extraliga women', 'extraliga'] },
+  { code: 'CZE_EL_W', country: 'Czech-Republic', kw: ['extraliga women'] },
   { code: 'CZE_EL_M', country: 'Czech-Republic', kw: ['extraliga'] },
 
-  { code: 'CHN_CVL_W', country: 'China', kw: ['cvl women', 'super league women', 'cvl', 'super league'] },
+  { code: 'CHN_CVL_W', country: 'China', kw: ['cvl women', 'super league women'] },
   { code: 'CHN_CVL_M', country: 'China', kw: ['cvl', 'super league'] },
 
-  { code: 'FRA_LA_W', country: 'France', kw: ['ligue a women', 'ligue a'] },
+  { code: 'FRA_LA_W', country: 'France', kw: ['ligue a women'] },
   { code: 'FRA_LA_M', country: 'France', kw: ['ligue a'] },
 
-  { code: 'JPN_SV_W', country: 'Japan', kw: ['sv.league women', 'v.league women', 'sv.league', 'v.league'] },
+  { code: 'JPN_SV_W', country: 'Japan', kw: ['sv.league women', 'v.league women'] },
   { code: 'JPN_SV_M', country: 'Japan', kw: ['sv.league', 'v.league'] },
-  { code: 'KOR_VL_W', country: 'South-Korea', kw: ['v-league women', 'v-league'] },
+  { code: 'KOR_VL_W', country: 'South-Korea', kw: ['v-league women'] },
   { code: 'KOR_VL_M', country: 'South-Korea', kw: ['v-league'] },
   { code: 'USA_PVF_W', country: 'USA', kw: ['pvf', 'pro volleyball'] },
 
-  { code: 'GRE_A1_W', country: 'Greece', kw: ['a1 women', 'volley league women', 'volley league'] },
+  { code: 'GRE_A1_W', country: 'Greece', kw: ['a1 women', 'volley league women'] },
   { code: 'GRE_A1_M', country: 'Greece', kw: ['volley league', 'a1'] },
   { code: 'BEL_M', country: 'Belgium', kw: ['liga a'] },
-  { code: 'NED_ER_W', country: 'Netherlands', kw: ['eredivisie women', 'eredivisie'] },
-  { code: 'SRB_SL_W', country: 'Serbia', kw: ['superliga women', 'superliga'] },
+  { code: 'NED_ER_W', country: 'Netherlands', kw: ['eredivisie women'] },
+  { code: 'SRB_SL_W', country: 'Serbia', kw: ['superliga women'] },
 
-  { code: 'VNL_W', country: 'World', kw: ['nations league women', 'nations league'] },
+  { code: 'VNL_W', country: 'World', kw: ['nations league women'] },
   { code: 'VNL_M', country: 'World', kw: ['nations league'] }
 ];
 
-function mapLeagueCode(apiLeague) {
+function mapLeagueCode(g) {
+  const apiLeague = g.league;
   if (!apiLeague) return null;
-  const cName = (apiLeague.country?.name || '').toLowerCase().trim();
+  const cName = (g.country?.name || apiLeague.country?.name || '').toLowerCase().trim();
   const lName = (apiLeague.name || '').toLowerCase().trim();
 
+  const isWomenApi =
+    lName.includes('women') ||
+    lName.includes('female') ||
+    /\bw\b/.test(lName) ||
+    lName.endsWith(' w');
+
   for (const m of LEAGUE_MATCHERS) {
+    const isWomenCode = m.code.includes('_W') || m.code === 'SULTANLAR' || m.code === 'CL_WOMEN';
+    if (isWomenApi !== isWomenCode) continue;
+
     const mc = m.country.toLowerCase();
     const countryMatch =
-      cName &&
-      (cName === mc ||
-        cName.includes(mc) ||
-        mc.includes(cName) ||
-        (mc === 'czech-republic' && cName.includes('czech')) ||
-        (mc === 'south-korea' && cName.includes('korea')));
+      !cName ||
+      cName === mc ||
+      cName.includes(mc) ||
+      mc.includes(cName) ||
+      (mc === 'czech-republic' && cName.includes('czech')) ||
+      (mc === 'south-korea' && cName.includes('korea'));
     if (!countryMatch) continue;
 
-    if (m.kw.some(k => lName.includes(k))) {
-      const isWomenApi =
-        lName.includes('women') ||
-        lName.includes('female') ||
-        /\bw\b/.test(lName) ||
-        lName.endsWith(' w');
-      const isWomenCode = m.code.includes('_W') || m.code === 'SULTANLAR' || m.code === 'CL_WOMEN';
-      if (isWomenApi === isWomenCode) return m.code;
+    if (m.kw.some(k => lName === k || lName.includes(k))) {
+      return m.code;
     }
   }
   return null;
@@ -211,9 +215,9 @@ async function main() {
       }
 
       for (const g of games) {
-        const leagueCode = mapLeagueCode(g.league);
+        const leagueCode = mapLeagueCode(g);
         if (!leagueCode) {
-          unmatchedLeagues.add(`${g.league?.country?.name || '?'} - ${g.league?.name || '?'}`);
+          unmatchedLeagues.add(`${g.country?.name || g.league?.country?.name || '?'} - ${g.league?.name || '?'}`);
           continue;
         }
 
