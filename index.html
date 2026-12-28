@@ -37,7 +37,7 @@
         </div>
         <div>
           <h1 class="text-base font-extrabold tracking-tight text-white leading-none">VolleySci AI</h1>
-          <p class="text-[11px] text-slate-400 mt-0.5">Set/Sayı Hcp • 1-4. Set • +EV &amp; CLV</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Set/HMS • 1-4. Set • +EV &amp; CLV</p>
         </div>
       </div>
       <div class="flex items-center gap-1.5">
@@ -71,8 +71,8 @@
           <option value="hcp2">Set Hcp +1.5 (D)</option>
           <option value="hcp25_1">Set Hcp -2.5 (E)</option>
           <option value="hcp25_2">Set Hcp +2.5 (D)</option>
-          <option value="ptsHcp1">Sayı Hcp (Ev)</option>
-          <option value="ptsHcp2">Sayı Hcp (Dep)</option>
+          <option value="ptsHcp1">HMS 1 (Ev Handikaplı)</option>
+          <option value="ptsHcp2">HMS 2 (Dep Handikaplı)</option>
           <option value="set1">1. Set Kazananı</option>
           <option value="set2">2. Set Kazananı</option>
           <option value="set3">3. Set Kazananı</option>
@@ -173,19 +173,19 @@
             </div>
           </div>
 
-          <!-- Toplam Sayı Handikabı -->
+          <!-- Handikaplı Maç Sonucu (HMS 1 / HMS 2) -->
           <div class="space-y-1.5">
             <div class="flex items-center justify-between">
-              <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Toplam Sayı Handikabı</h4>
+              <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Handikaplı Maç Sonucu (HMS)</h4>
               <span id="resPtsDiffLabel" class="text-[11px] font-semibold text-emerald-400">Tahmini Fark (Ev): +5.4 Sayı</span>
             </div>
             <div class="grid grid-cols-2 gap-2 text-center">
               <div class="rounded-xl bg-slate-800/60 p-2.5 border border-cyan-500/20">
-                <div id="resPtsHcpHomeLabel" class="text-[10px] text-cyan-300 uppercase font-bold">Ev -6.5 Sayı</div>
+                <div id="resPtsHcpHomeLabel" class="text-[10px] text-cyan-300 uppercase font-bold">HMS 1 (Ev -6.5)</div>
                 <div id="resPtsHcpHome" class="text-base font-extrabold text-white mt-0.5">%46.0</div>
               </div>
               <div class="rounded-xl bg-slate-800/60 p-2.5 border border-rose-500/20">
-                <div id="resPtsHcpAwayLabel" class="text-[10px] text-rose-300 uppercase font-bold">Dep +6.5 Sayı</div>
+                <div id="resPtsHcpAwayLabel" class="text-[10px] text-rose-300 uppercase font-bold">HMS 2 (Dep +6.5)</div>
                 <div id="resPtsHcpAway" class="text-base font-extrabold text-white mt-0.5">%54.0</div>
               </div>
             </div>
@@ -257,7 +257,7 @@
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-sm font-extrabold text-white">Özel Voleybol Maç Tahmini</h2>
-            <p class="text-xs text-slate-400">Hücum/Savunma gücü, handikap ve set oranlarını gir</p>
+            <p class="text-xs text-slate-400">Hücum/Savunma gücü, HMS, set ve oranları gir</p>
           </div>
           <select id="simLeagueSelect" class="bg-slate-800 border border-slate-700 text-xs font-bold text-white rounded-xl px-2.5 py-2"></select>
         </div>
@@ -307,11 +307,11 @@
             </div>
           </div>
           <div class="rounded-xl bg-slate-800/60 p-2.5 border border-slate-700/60">
-            <label class="text-[10px] font-bold text-slate-400">Sayı Hcp (Ev Barem / E / D)</label>
+            <label class="text-[10px] font-bold text-slate-400">Handikaplı MS (HMS Barem / HMS 1 / HMS 2)</label>
             <div class="flex gap-1 mt-1">
-              <input id="inPtsHcpLine" type="number" step="0.5" placeholder="-6.5" class="w-1/3 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-white" />
-              <input id="inPtsHcpHome" type="number" step="0.01" placeholder="E" class="w-1/3 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-cyan-300" />
-              <input id="inPtsHcpAway" type="number" step="0.01" placeholder="D" class="w-1/3 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-rose-300" />
+              <input id="inPtsHcpLine" type="number" step="0.5" placeholder="+8.5 / -8.5" class="w-1/3 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-white" />
+              <input id="inPtsHcpHome" type="number" step="0.01" placeholder="HMS 1" class="w-1/3 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-cyan-300" />
+              <input id="inPtsHcpAway" type="number" step="0.01" placeholder="HMS 2" class="w-1/3 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-rose-300" />
             </div>
           </div>
         </div>
@@ -582,8 +582,8 @@ function predictVolleyMatch(m) {
 
   const lineStr = ptsHcpLine > 0 ? `+${ptsHcpLine}` : `${ptsHcpLine}`;
   const awayLineStr = -ptsHcpLine > 0 ? `+${-ptsHcpLine}` : `${-ptsHcpLine}`;
-  check('Sayı Handikap', `Ev ${lineStr}`, '', mk.ptsHcpHome, pPtsHcpHome);
-  check('Sayı Handikap', `Dep ${awayLineStr}`, '', mk.ptsHcpAway, pPtsHcpAway);
+  check('Handikaplı MS', `HMS 1 (${lineStr})`, '', mk.ptsHcpHome, pPtsHcpHome);
+  check('Handikaplı MS', `HMS 2 (${awayLineStr})`, '', mk.ptsHcpAway, pPtsHcpAway);
 
   check('1. Set', 'Ev', '', mk.set1H, pSet1);
   check('1. Set', 'Dep', '', mk.set1A, 1 - pSet1);
@@ -760,8 +760,8 @@ function renderAnalysis(res, shouldScroll = false) {
   document.getElementById('resPtsDiffLabel').textContent = `Tahmini Fark (Ev): ${diffSign}${res.expPtsDiff.toFixed(1)} Sayı`;
   const hLineStr = res.ptsHcpLine > 0 ? `+${res.ptsHcpLine}` : `${res.ptsHcpLine}`;
   const aLineStr = -res.ptsHcpLine > 0 ? `+${-res.ptsHcpLine}` : `${-res.ptsHcpLine}`;
-  document.getElementById('resPtsHcpHomeLabel').textContent = `Ev ${hLineStr} Sayı`;
-  document.getElementById('resPtsHcpAwayLabel').textContent = `Dep ${aLineStr} Sayı`;
+  document.getElementById('resPtsHcpHomeLabel').textContent = `HMS 1 (Ev ${hLineStr})`;
+  document.getElementById('resPtsHcpAwayLabel').textContent = `HMS 2 (Dep ${aLineStr})`;
   document.getElementById('resPtsHcpHome').textContent = `%${(res.pPtsHcpHome * 100).toFixed(1)}`;
   document.getElementById('resPtsHcpAway').textContent = `%${(res.pPtsHcpAway * 100).toFixed(1)}`;
 
