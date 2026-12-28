@@ -230,9 +230,9 @@ async function main() {
           ml2: null,
           hcpHome15: null,
           hcpAway15: null,
-          totalLine: leagueCode.includes('_W') || leagueCode === 'SULTANLAR' || leagueCode === 'CL_WOMEN' ? 178.5 : 182.5,
-          overOdds: 1.85,
-          underOdds: 1.85
+          totalLine: null,
+          overOdds: null,
+          underOdds: null
         };
 
         if (matchedEvent) {
