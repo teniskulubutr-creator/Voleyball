@@ -7,8 +7,8 @@ const BASE_URL = 'https://v1.volleyball.api-sports.io';
 
 // VolleySci AI lig kodları ile API-Volleyball arama anahtar kelimeleri eşleştirmesi
 const LEAGUE_MATCHERS = [
-  { code: 'SULTANLAR', country: 'Turkey', kw: ['sultanlar', 'women'] },
-  { code: 'EFELER', country: 'Turkey', kw: ['efeler', 'men'] },
+  { code: 'SULTANLAR', country: 'Turkey', kw: ['sultanlar'] },
+  { code: 'EFELER', country: 'Turkey', kw: ['efeler'] },
   { code: 'CL_WOMEN', country: 'Europe', kw: ['champions league women', 'champions league - women'] },
   { code: 'CL_MEN', country: 'Europe', kw: ['champions league'] },
   { code: 'CEV_CUP_W', country: 'Europe', kw: ['cev cup women', 'cev cup - women'] },
@@ -61,12 +61,12 @@ function mapLeagueCode(apiLeague) {
   for (const m of LEAGUE_MATCHERS) {
     const mc = m.country.toLowerCase();
     const countryMatch =
-      !cName ||
-      cName === mc ||
-      cName.includes(mc) ||
-      mc.includes(cName) ||
-      (mc === 'czech-republic' && cName.includes('czech')) ||
-      (mc === 'south-korea' && cName.includes('korea'));
+      cName &&
+      (cName === mc ||
+        cName.includes(mc) ||
+        mc.includes(cName) ||
+        (mc === 'czech-republic' && cName.includes('czech')) ||
+        (mc === 'south-korea' && cName.includes('korea')));
     if (!countryMatch) continue;
 
     if (m.kw.some(k => lName.includes(k))) {
