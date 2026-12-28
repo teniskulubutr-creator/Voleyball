@@ -1,29 +1,9 @@
 {
-  "updatedAt": "2026-12-28T20:35:38.877Z",
-  "count": 18,
+  "updatedAt": "2026-12-28T21:34:23.298Z",
+  "count": 17,
   "matchedOddsCount": 0,
-  "skippedFinished": 18,
+  "skippedFinished": 19,
   "matches": [
-    {
-      "id": "av_207189",
-      "league": "GER_BL_M",
-      "commenceTime": "2026-12-28T21:30:00+03:00",
-      "liveScore": "1-2 (S4)",
-      "hasStats": false,
-      "homeTeam": "Warnemunde",
-      "awayTeam": "VCO Berlin",
-      "homeOff": 108,
-      "homeDef": 94,
-      "awayOff": 107,
-      "awayDef": 95,
-      "ml1": null,
-      "ml2": null,
-      "hcpHome15": null,
-      "hcpAway15": null,
-      "totalLine": null,
-      "overOdds": null,
-      "underOdds": null
-    },
     {
       "id": "av_219511",
       "league": "GRE_A1_M",
