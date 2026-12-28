@@ -19,37 +19,37 @@ const LEAGUE_MATCHERS = [
   { code: 'PLUSLIGA', country: 'Poland', kw: ['plusliga'] },
   { code: 'TAURON_W', country: 'Poland', kw: ['tauron', 'liga women'] },
 
-  { code: 'GER_BL_W', country: 'Germany', kw: ['bundesliga women', '1. bundesliga women'] },
+  { code: 'GER_BL_W', country: 'Germany', kw: ['bundesliga women', '1. bundesliga women', 'bundesliga'] },
   { code: 'GER_BL_M', country: 'Germany', kw: ['bundesliga'] },
 
-  { code: 'RUS_SL_W', country: 'Russia', kw: ['superliga women'] },
-  { code: 'RUS_SL_M', country: 'Russia', kw: ['superliga'] },
+  { code: 'RUS_SL_W', country: 'Russia', kw: ['superliga', 'superleague', 'super league'] },
+  { code: 'RUS_SL_M', country: 'Russia', kw: ['superliga', 'superleague', 'super league'] },
 
-  { code: 'BRA_SL_W', country: 'Brazil', kw: ['superliga women'] },
-  { code: 'BRA_SL_M', country: 'Brazil', kw: ['superliga'] },
+  { code: 'BRA_SL_W', country: 'Brazil', kw: ['superliga', 'superleague'] },
+  { code: 'BRA_SL_M', country: 'Brazil', kw: ['superliga', 'superleague'] },
 
-  { code: 'CZE_EL_W', country: 'Czech-Republic', kw: ['extraliga women'] },
+  { code: 'CZE_EL_W', country: 'Czech-Republic', kw: ['extraliga women', 'extraliga'] },
   { code: 'CZE_EL_M', country: 'Czech-Republic', kw: ['extraliga'] },
 
-  { code: 'CHN_CVL_W', country: 'China', kw: ['cvl women', 'super league women'] },
+  { code: 'CHN_CVL_W', country: 'China', kw: ['cvl women', 'super league women', 'cvl', 'super league'] },
   { code: 'CHN_CVL_M', country: 'China', kw: ['cvl', 'super league'] },
 
-  { code: 'FRA_LA_W', country: 'France', kw: ['ligue a women'] },
+  { code: 'FRA_LA_W', country: 'France', kw: ['ligue a women', 'ligue a'] },
   { code: 'FRA_LA_M', country: 'France', kw: ['ligue a'] },
 
-  { code: 'JPN_SV_W', country: 'Japan', kw: ['sv.league women', 'v.league women'] },
+  { code: 'JPN_SV_W', country: 'Japan', kw: ['sv.league women', 'v.league women', 'sv.league', 'v.league'] },
   { code: 'JPN_SV_M', country: 'Japan', kw: ['sv.league', 'v.league'] },
-  { code: 'KOR_VL_W', country: 'South-Korea', kw: ['v-league women'] },
+  { code: 'KOR_VL_W', country: 'South-Korea', kw: ['v-league women', 'v-league'] },
   { code: 'KOR_VL_M', country: 'South-Korea', kw: ['v-league'] },
   { code: 'USA_PVF_W', country: 'USA', kw: ['pvf', 'pro volleyball'] },
 
-  { code: 'GRE_A1_W', country: 'Greece', kw: ['a1 women', 'volley league women'] },
+  { code: 'GRE_A1_W', country: 'Greece', kw: ['a1 women', 'volley league women', 'volley league'] },
   { code: 'GRE_A1_M', country: 'Greece', kw: ['volley league', 'a1'] },
   { code: 'BEL_M', country: 'Belgium', kw: ['liga a'] },
-  { code: 'NED_ER_W', country: 'Netherlands', kw: ['eredivisie women'] },
-  { code: 'SRB_SL_W', country: 'Serbia', kw: ['superliga women'] },
+  { code: 'NED_ER_W', country: 'Netherlands', kw: ['eredivisie women', 'eredivisie'] },
+  { code: 'SRB_SL_W', country: 'Serbia', kw: ['superliga women', 'superliga'] },
 
-  { code: 'VNL_W', country: 'World', kw: ['nations league women'] },
+  { code: 'VNL_W', country: 'World', kw: ['nations league women', 'nations league'] },
   { code: 'VNL_M', country: 'World', kw: ['nations league'] }
 ];
 
@@ -61,6 +61,7 @@ function mapLeagueCode(apiLeague) {
   for (const m of LEAGUE_MATCHERS) {
     const mc = m.country.toLowerCase();
     const countryMatch =
+      !cName ||
       cName === mc ||
       cName.includes(mc) ||
       mc.includes(cName) ||
@@ -69,7 +70,11 @@ function mapLeagueCode(apiLeague) {
     if (!countryMatch) continue;
 
     if (m.kw.some(k => lName.includes(k))) {
-      const isWomenApi = lName.includes('women') || lName.includes(' w');
+      const isWomenApi =
+        lName.includes('women') ||
+        lName.includes('female') ||
+        /\bw\b/.test(lName) ||
+        lName.endsWith(' w');
       const isWomenCode = m.code.includes('_W') || m.code === 'SULTANLAR' || m.code === 'CL_WOMEN';
       if (isWomenApi === isWomenCode) return m.code;
     }
@@ -189,7 +194,7 @@ async function main() {
 
   try {
     const [oddsEvents] = await Promise.all([fetchOddsApiVolley()]);
-    const dates = [getDateStr(0), getDateStr(1), getDateStr(2)];
+    const dates = [getDateStr(0), getDateStr(1)];
     const allMatches = [];
     const unmatchedLeagues = new Set();
     let matchedOddsCount = 0;
