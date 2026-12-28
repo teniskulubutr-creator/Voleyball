@@ -85,9 +85,9 @@
     <section id="tab-matches" class="space-y-4">
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3.5 flex items-center justify-between gap-2">
         <div>
-          <span id="leagueBadge" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">SULTANLAR</span>
-          <h2 id="leagueFullName" class="text-sm font-bold text-white mt-1">Türkiye Sultanlar Ligi (Kadınlar)</h2>
-          <p id="leagueMeta" class="text-xs text-slate-400 mt-0.5">5 Set (3 Kazanan) • Set Skoru &amp; Toplam Sayı Motoru</p>
+          <span id="leagueBadge" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">TÜM LİGLER</span>
+          <h2 id="leagueFullName" class="text-sm font-bold text-white mt-1">Güven Sıralı Maç Listesi</h2>
+          <p id="leagueMeta" class="text-xs text-slate-400 mt-0.5">Tüm aktif ligler • En yüksek güven % oranına göre sıralı</p>
         </div>
         <button id="btnNewCustomMatch" class="shrink-0 px-3 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-600 active:scale-95 transition text-xs font-bold text-slate-950">
           + Maç Ekle
@@ -364,7 +364,7 @@ const INITIAL_MATCHES = [
 ];
 
 let state = {
-  activeLeague: 'SULTANLAR',
+  activeLeague: 'ALL',
   matches: JSON.parse(JSON.stringify(INITIAL_MATCHES)),
   savedBets: loadStore('volleysci_bets_v1', [])
 };
@@ -449,13 +449,22 @@ function predictVolleyMatch(m) {
 
 function renderLeaguePills() {
   const el = document.getElementById('leaguePills');
-  el.innerHTML = Object.keys(LEAGUES).map(code => {
+  const totalCount = state.matches.filter(m => !ONLY_MATCHED || m.hasStats).length;
+  const allBtn = `<button data-league="ALL" class="league-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition ${
+    state.activeLeague === 'ALL' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-emerald-300 hover:bg-slate-700'
+  }">🔥 Tümü (${totalCount})</button>`;
+
+  const leagueBtns = Object.keys(LEAGUES).map(code => {
+    const count = state.matches.filter(m => m.league === code && (!ONLY_MATCHED || m.hasStats)).length;
     const active = state.activeLeague === code;
     const label = LEAGUES[code].short || LEAGUES[code].name;
+    const badge = count > 0 ? ` <span class="opacity-80">(${count})</span>` : '';
     return `<button data-league="${code}" class="league-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition ${
-      active ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-    }">${label}</button>`;
+      active ? 'bg-cyan-500 text-slate-950' : (count > 0 ? 'bg-slate-800 text-slate-200 hover:bg-slate-700' : 'bg-slate-900/60 text-slate-500 hover:bg-slate-800')
+    }">${label}${badge}</button>`;
   }).join('');
+
+  el.innerHTML = allBtn + leagueBtns;
   el.querySelectorAll('.league-pill').forEach(btn => {
     btn.onclick = () => {
       state.activeLeague = btn.dataset.league;
@@ -467,6 +476,12 @@ function renderLeaguePills() {
 }
 
 function renderLeagueHeader() {
+  if (state.activeLeague === 'ALL') {
+    document.getElementById('leagueBadge').textContent = 'TÜM LİGLER';
+    document.getElementById('leagueFullName').textContent = 'Güven Sıralı Maç Listesi';
+    document.getElementById('leagueMeta').textContent = 'Tüm aktif ligler • En yüksek güven % oranına göre sıralı';
+    return;
+  }
   const l = LEAGUES[state.activeLeague];
   document.getElementById('leagueBadge').textContent = l.code;
   document.getElementById('leagueFullName').textContent = l.name;
@@ -476,34 +491,55 @@ function renderLeagueHeader() {
 function renderMatchList() {
   const list = document.getElementById('matchList');
   const clv = loadStore(CLV_KEY, {});
-  const arr = state.matches.filter(m => m.league === state.activeLeague && (!ONLY_MATCHED || m.hasStats));
+  const arr = state.matches.filter(m =>
+    (state.activeLeague === 'ALL' || m.league === state.activeLeague) &&
+    (!ONLY_MATCHED || m.hasStats)
+  );
+
   if (!arr.length) {
-    list.innerHTML = `<div class="rounded-2xl bg-slate-900/70 border border-dashed border-slate-700 p-6 text-center text-xs text-slate-400">Bu ligde güncel maç bulunamadı. <b>"+ Maç Ekle"</b> ile manuel analiz yapabilirsin.</div>`;
+    list.innerHTML = `<div class="rounded-2xl bg-slate-900/70 border border-dashed border-slate-700 p-6 text-center text-xs text-slate-400">Bu filtrede güncel maç bulunamadı. <b>"+ Maç Ekle"</b> ile manuel analiz yapabilirsin.</div>`;
     return;
   }
-  list.innerHTML = arr.map(m => {
+
+  const ranked = arr.map(m => {
+    const pred = predictVolleyMatch(m);
+    const topProb = Math.max(pred.pHomeWin, pred.pAwayWin) * 100;
+    const topPick = pred.pHomeWin >= pred.pAwayWin ? 'MS 1' : 'MS 2';
+    const bestEv = pred.recs.length ? pred.recs[0].ev : 0;
+    return { m, pred, topProb, topPick, bestEv };
+  }).sort((a, b) => (b.bestEv - a.bestEv) || (b.topProb - a.topProb));
+
+  list.innerHTML = ranked.map(({ m, pred, topProb, topPick, bestEv }) => {
     const mk = m.markets || {};
     const c = clv[m.id];
     const scoreBadge = m.liveScore ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold animate-pulse">CANLI: ${m.liveScore}</span>` : '';
+    const leagueTag = state.activeLeague === 'ALL' ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold">${LEAGUES[m.league]?.short || m.league}</span>` : '';
+    const confColor = topProb >= 75 ? 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30' : (topProb >= 62 ? 'text-cyan-300 bg-cyan-500/15 border-cyan-500/30' : 'text-amber-300 bg-amber-500/15 border-amber-500/30');
     return `
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between text-[11px] text-slate-400">
-          <span class="font-semibold text-cyan-400">${m.time}</span>
-          <div class="flex gap-1.5">
-            ${scoreBadge}
-            ${m.hasStats ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 font-semibold">📐 İst. Var</span>' : ''}
-            ${c ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">CLV ${c.clvPct >= 0 ? '+' : ''}${c.clvPct}%</span>` : ''}
+        <div class="flex items-center justify-between gap-1 text-[11px] text-slate-400">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            ${leagueTag}
+            <span class="font-semibold text-cyan-400">${m.time}</span>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <span class="px-1.5 py-0.5 rounded border font-bold ${confColor}">Güven: %${topProb.toFixed(1)} (${topPick})</span>
           </div>
         </div>
         <div class="flex items-center justify-between gap-2">
-          <div class="flex-1">
-            <div class="text-sm font-bold text-white">${m.home.name}</div>
-            <div class="text-sm font-bold text-slate-300 mt-0.5">${m.away.name}</div>
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-bold text-white truncate">${m.home.name}</div>
+            <div class="text-sm font-bold text-slate-300 mt-0.5 truncate">${m.away.name}</div>
           </div>
-          <div class="text-right text-xs pl-2 border-l border-slate-800">
+          <div class="text-right text-xs pl-2 border-l border-slate-800 shrink-0">
             <div class="text-slate-400">MS: <strong class="text-white">${mk.ml1 ?? '-'} / ${mk.ml2 ?? '-'}</strong></div>
-            <div class="text-[11px] text-slate-400 mt-0.5">Barem: <strong class="text-emerald-400">${mk.totalLine ?? '-'}</strong></div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Skor: <strong class="text-emerald-400">${pred.bestScore}</strong>${bestEv > 0 ? ` • <b class="text-emerald-400">+${bestEv.toFixed(1)}% EV</b>` : ''}</div>
           </div>
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap text-[10px]">
+          ${scoreBadge}
+          ${m.hasStats ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 font-semibold">📐 Oran Eşleşti</span>' : ''}
+          ${c ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">CLV ${c.clvPct >= 0 ? '+' : ''}${c.clvPct}%</span>` : ''}
         </div>
         <div class="grid grid-cols-3 gap-1.5">
           <button data-id="${m.id}" class="btn-analyze col-span-2 py-2.5 rounded-xl bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-white font-bold text-xs transition border border-slate-700">Tahmin Al</button>
@@ -642,6 +678,7 @@ async function fetchStatsJson() {
           underOdds: m.underOdds || 1.85
         }
       }));
+      renderLeaguePills();
       renderMatchList();
       showToast(`${data.matches.length} maç stats.json'dan yüklendi.`);
     } else {
@@ -731,6 +768,7 @@ window.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btnOnlyMatched').onclick = () => {
     ONLY_MATCHED = !ONLY_MATCHED;
     document.getElementById('btnOnlyMatched').textContent = ONLY_MATCHED ? 'Sadece Eşleşen' : 'Tümü';
+    renderLeaguePills();
     renderMatchList();
   };
   document.getElementById('btnCloseClvModal').onclick = () => document.getElementById('clvModal').classList.add('hidden');
