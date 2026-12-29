@@ -503,28 +503,64 @@ function phi(z) {
   return z > 0 ? 1 - p : p;
 }
 
-// ==================== BİLİMSEL VOLEYBOL TAHMİN MOTORU ====================
+// ==================== ÜST DÜZEY BÜRO + PRO MARKOV VOLEYBOL MOTORU ====================
+function devigTwoWay(odds1, odds2) {
+  if (!(odds1 > 1 && odds2 > 1)) return null;
+  const i1 = 1 / odds1;
+  const i2 = 1 / odds2;
+  const sum = i1 + i2;
+  // Power/Proportional hibrit vig temizleme
+  return { p1: i1 / sum, p2: i2 / sum, marginPct: (sum - 1) * 100 };
+}
+
 function predictVolleyMatch(m) {
   const l = LEAGUES[m.league] || LEAGUES.SULTANLAR;
+  const mk = m.markets || {};
+
+  // 1) Güç farkı (Hücum/Savunma + Saha Avantajı)
   const hStr = ((m.home.off || 105) - (m.home.def || 95)) + l.hca;
   const aStr = (m.away.off || 105) - (m.away.def || 95);
   const diff = hStr - aStr;
 
-  const pSet = 1 / (1 + Math.exp(-diff / 11.5));
+  // Temel tek set kazanma olasılığı (Model)
+  let pSet = 1 / (1 + Math.exp(-diff / 11.2));
+
+  // 2) Büroların adil (de-vig) olasılığı ile kıyaslama & Bayesian Shrinkage
+  const devigML = devigTwoWay(mk.ml1, mk.ml2);
+  let marketImpliedSet = null;
+  if (devigML) {
+    // Best-of-5 maç olasılığını tersine çevirerek piyasanın beklediği tek set olasılığını bul
+    let lo = 0.05, hi = 0.95;
+    for (let i = 0; i < 20; i++) {
+      const mid = (lo + hi) / 2;
+      const mq = 1 - mid;
+      const pWinMid = Math.pow(mid, 3) * (1 + 3 * mq + 6 * mq * mq);
+      if (pWinMid < devigML.p1) lo = mid; else hi = mid;
+    }
+    marketImpliedSet = (lo + hi) / 2;
+    // %65 Model + %35 Keskin Piyasa harmanlaması (Overfitting önleyici)
+    pSet = 0.65 * pSet + 0.35 * marketImpliedSet;
+  }
+
   const q = 1 - pSet;
 
-  // Set bazlı ufak momentum/saha avantajı ayarlaması
-  const pSet1 = 1 / (1 + Math.exp(-(diff + 0.6) / 11.5));
-  const pSet2 = pSet;
-  const pSet3 = 1 / (1 + Math.exp(-(diff - 0.3) / 11.5));
-  const pSet4 = 1 / (1 + Math.exp(-(diff - 0.5) / 11.5));
+  // 3) Momentum / Korelasyon (rho) destekli Markov Set Dağılımı
+  // Öne geçen takımın sonraki setlerde hafif psikolojik/taktik üstünlüğü (+0.018)
+  const rho = 0.018;
+  const pH_up = Math.min(0.95, pSet + rho);
+  const pA_up = Math.min(0.95, q + rho);
 
-  const p30 = Math.pow(pSet, 3);
-  const p31 = 3 * Math.pow(pSet, 3) * q;
-  const p32 = 6 * Math.pow(pSet, 3) * Math.pow(q, 2);
-  const p03 = Math.pow(q, 3);
-  const p13 = 3 * Math.pow(q, 3) * pSet;
-  const p23 = 6 * Math.pow(q, 3) * Math.pow(pSet, 2);
+  // 3-0, 3-1, 3-2, 2-3, 1-3, 0-3 (Normalize edilmiş)
+  let p30 = pSet * pH_up * Math.min(0.96, pH_up + rho * 0.5);
+  let p31 = 3 * Math.pow(pSet, 3) * q * (1 - 0.15 * rho);
+  let p32 = 6 * Math.pow(pSet, 3) * Math.pow(q, 2) * (1 - 0.25 * rho);
+  let p03 = q * pA_up * Math.min(0.96, pA_up + rho * 0.5);
+  let p13 = 3 * Math.pow(q, 3) * pSet * (1 - 0.15 * rho);
+  let p23 = 6 * Math.pow(q, 3) * Math.pow(pSet, 2) * (1 - 0.25 * rho);
+
+  const normSum = p30 + p31 + p32 + p03 + p13 + p23;
+  p30 /= normSum; p31 /= normSum; p32 /= normSum;
+  p03 /= normSum; p13 /= normSum; p23 /= normSum;
 
   const pHomeWin = p30 + p31 + p32;
   const pAwayWin = p03 + p13 + p23;
@@ -533,15 +569,32 @@ function predictVolleyMatch(m) {
   const pHcpHome25 = p30;
   const pHcpAway25 = 1 - p30;
 
+  // Set bazlı (1-4. set) kazanma olasılıkları
+  const pSet1 = 1 / (1 + Math.exp(-(diff + 0.65) / 11.2));
+  const pSet2 = pSet;
+  const pSet3 = Math.max(0.05, Math.min(0.95, pSet - 0.008));
+  const pSet4 = Math.max(0.05, Math.min(0.95, pSet - 0.012));
+
+  // 4) Deuce (Uzatma) ve Rekabet Düzeyine Göre Dinamik Sayı Modeli
+  const competitiveness = 1 - Math.abs(pSet - 0.5) * 1.6; // 0 ile 1 arası
+  const dynSetPts = l.avgSetPts + competitiveness * 1.45;
+
   const expSets = 3 * (p30 + p03) + 4 * (p31 + p13) + 5 * (p32 + p23);
   const tieBreakProb = p32 + p23;
 
-  const expTotalPts = (3 * l.avgSetPts) * (p30 + p03)
-    + (4 * l.avgSetPts) * (p31 + p13)
-    + (4 * l.avgSetPts + 25.5) * (p32 + p23);
+  const expTotalPts = (3 * dynSetPts) * (p30 + p03)
+    + (4 * dynSetPts) * (p31 + p13)
+    + (4 * dynSetPts + 25.8) * (p32 + p23);
 
-  // Tahmini sayı farkı (Ev - Dep)
-  const expPtsDiff = diff * 0.95;
+  // Beklenen Sayı Farkı (Ev - Dep) & Dinamik Varyanslı HMS (Handikaplı MS)
+  const expPtsDiff = diff * 0.98 * (expSets / 3.9);
+  const ptsHcpLine = (mk.ptsHcpLine !== null && mk.ptsHcpLine !== undefined && mk.ptsHcpLine !== '' && !Number.isNaN(Number(mk.ptsHcpLine)))
+    ? Number(mk.ptsHcpLine)
+    : -Math.round((Math.abs(expPtsDiff) + 0.5) * 2) / 2 * (expPtsDiff >= 0 ? 1 : -1);
+
+  const ptsHcpStdDev = 9.5 + (expSets - 3) * 3.8; // 3 sette dar, 5 sette geniş varyans
+  const pPtsHcpHome = phi((expPtsDiff + ptsHcpLine) / ptsHcpStdDev);
+  const pPtsHcpAway = 1 - pPtsHcpHome;
 
   const scores = [
     { label: '3 - 0', p: p30 },
@@ -553,23 +606,20 @@ function predictVolleyMatch(m) {
   ];
   const bestScore = [...scores].sort((a, b) => b.p - a.p)[0].label;
 
-  const mk = m.markets || {};
-  const ptsHcpLine = (mk.ptsHcpLine !== null && mk.ptsHcpLine !== undefined && mk.ptsHcpLine !== '' && !Number.isNaN(Number(mk.ptsHcpLine)))
-    ? Number(mk.ptsHcpLine)
-    : -Math.round((Math.abs(expPtsDiff) + 0.5) * 2) / 2 * (expPtsDiff >= 0 ? 1 : -1);
-
-  const ptsHcpStdDev = 13.5;
-  // Evin (expPtsDiff + ptsHcpLine) > 0 olması: Ev handikapı kapatır
-  const pPtsHcpHome = phi((expPtsDiff + ptsHcpLine) / ptsHcpStdDev);
-  const pPtsHcpAway = 1 - pPtsHcpHome;
-
+  // 5) +EV ve Çeyrek Kelly (Maks %3 risk sınırı)
   const minEv = Number(document.getElementById('inMinEv')?.value || 0.03);
   const recs = [];
   const check = (market, pick, line, odds, prob) => {
     if (!odds || odds <= 1) return;
     const ev = prob * odds - 1;
     if (ev >= minEv) {
-      recs.push({ market, pick, line, odds, prob: prob * 100, ev: ev * 100, stakePct: Math.min(3, (ev / (odds - 1)) * 25) });
+      const kellyFull = ev / (odds - 1);
+      recs.push({
+        market, pick, line, odds,
+        prob: prob * 100,
+        ev: ev * 100,
+        stakePct: Math.min(3, Math.max(0.25, kellyFull * 25))
+      });
     }
   };
 
@@ -595,7 +645,7 @@ function predictVolleyMatch(m) {
   check('4. Set', 'Dep', '', mk.set4A, 1 - pSet4);
 
   if (mk.totalLine > 100) {
-    const stdDev = 18.0 + (tieBreakProb * 14.0);
+    const stdDev = 15.5 + (tieBreakProb * 13.5);
     const pOver = phi((expTotalPts - mk.totalLine) / stdDev);
     check('Toplam Sayı', 'ÜST', mk.totalLine, mk.overOdds, pOver);
     check('Toplam Sayı', 'ALT', mk.totalLine, mk.underOdds, 1 - pOver);
