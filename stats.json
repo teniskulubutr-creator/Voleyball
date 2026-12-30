@@ -1,14 +1,14 @@
 {
-  "updatedAt": "2026-12-30T12:09:32.999Z",
+  "updatedAt": "2026-12-30T13:30:48.944Z",
   "count": 30,
   "matchedOddsCount": 0,
-  "skippedFinished": 2,
+  "skippedFinished": 3,
   "matches": [
     {
       "id": "av_206270",
       "league": "CZE_EL_M",
       "commenceTime": "2026-12-30T16:00:00+03:00",
-      "liveScore": null,
+      "liveScore": "0-1 (S2)",
       "hasStats": false,
       "homeTeam": "Usti",
       "awayTeam": "Pribram",
