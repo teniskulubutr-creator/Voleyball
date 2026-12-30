@@ -1,48 +1,7 @@
 {
-  "updatedAt": "2026-12-30T21:35:11.818Z",
-  "count": 2,
+  "updatedAt": "2026-12-30T22:36:26.897Z",
+  "count": 0,
   "matchedOddsCount": 0,
-  "skippedFinished": 44,
-  "matches": [
-    {
-      "id": "av_213669",
-      "league": "FRA_LA_M",
-      "commenceTime": "2026-12-30T22:00:00+03:00",
-      "liveScore": "2-2 (S5)",
-      "hasStats": false,
-      "homeTeam": "St. Nazaire",
-      "awayTeam": "Royan",
-      "homeOff": 108,
-      "homeDef": 94,
-      "awayOff": 107,
-      "awayDef": 95,
-      "ml1": null,
-      "ml2": null,
-      "hcpHome15": null,
-      "hcpAway15": null,
-      "totalLine": null,
-      "overOdds": null,
-      "underOdds": null
-    },
-    {
-      "id": "av_220512",
-      "league": "SUPERLEGA_M",
-      "commenceTime": "2026-12-30T22:30:00+03:00",
-      "liveScore": "2-1 (S4)",
-      "hasStats": false,
-      "homeTeam": "Trentino",
-      "awayTeam": "Verona",
-      "homeOff": 108,
-      "homeDef": 94,
-      "awayOff": 107,
-      "awayDef": 95,
-      "ml1": null,
-      "ml2": null,
-      "hcpHome15": null,
-      "hcpAway15": null,
-      "totalLine": null,
-      "overOdds": null,
-      "underOdds": null
-    }
-  ]
+  "skippedFinished": 47,
+  "matches": []
 }
