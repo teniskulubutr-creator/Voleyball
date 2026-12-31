@@ -1,7 +1,28 @@
 {
-  "updatedAt": "2026-12-30T23:31:47.448Z",
-  "count": 0,
+  "updatedAt": "2026-12-31T00:45:35.246Z",
+  "count": 1,
   "matchedOddsCount": 0,
-  "skippedFinished": 47,
-  "matches": []
+  "skippedFinished": 1,
+  "matches": [
+    {
+      "id": "av_208922",
+      "league": "TAURON_W",
+      "commenceTime": "2027-01-01T19:30:00+03:00",
+      "liveScore": null,
+      "hasStats": false,
+      "homeTeam": "Bielsko-Biala W",
+      "awayTeam": "Opole W",
+      "homeOff": 108,
+      "homeDef": 94,
+      "awayOff": 107,
+      "awayDef": 95,
+      "ml1": null,
+      "ml2": null,
+      "hcpHome15": null,
+      "hcpAway15": null,
+      "totalLine": null,
+      "overOdds": null,
+      "underOdds": null
+    }
+  ]
 }
