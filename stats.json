@@ -1,29 +1,9 @@
 {
-  "updatedAt": "2027-01-01T18:02:16.944Z",
-  "count": 28,
+  "updatedAt": "2027-01-01T19:20:05.842Z",
+  "count": 27,
   "matchedOddsCount": 0,
-  "skippedFinished": 3,
+  "skippedFinished": 4,
   "matches": [
-    {
-      "id": "av_208922",
-      "league": "TAURON_W",
-      "commenceTime": "2027-01-01T19:30:00+03:00",
-      "liveScore": "0-2 (S3)",
-      "hasStats": false,
-      "homeTeam": "Bielsko-Biala W",
-      "awayTeam": "Opole W",
-      "homeOff": 108,
-      "homeDef": 94,
-      "awayOff": 107,
-      "awayDef": 95,
-      "ml1": null,
-      "ml2": null,
-      "hcpHome15": null,
-      "hcpAway15": null,
-      "totalLine": null,
-      "overOdds": null,
-      "underOdds": null
-    },
     {
       "id": "av_219022",
       "league": "JPN_SV_W",
