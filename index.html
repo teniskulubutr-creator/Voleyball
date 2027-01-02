@@ -650,7 +650,8 @@ function predictVolleyMatch(m) {
       if (pWinMid < devigML.p1) lo = mid; else hi = mid;
     }
     marketImpliedSet = (lo + hi) / 2;
-    pSet = 0.65 * pSet + 0.35 * marketImpliedSet;
+    const isDefaultStrength = (m.home.off === 108 && m.away.off === 107) || (m.home.off === 105 && m.away.off === 105);
+    pSet = isDefaultStrength ? (0.08 * pSet + 0.92 * marketImpliedSet) : (0.65 * pSet + 0.35 * marketImpliedSet);
   }
 
   const q = 1 - pSet;
