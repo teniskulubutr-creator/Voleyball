@@ -1,14 +1,14 @@
 {
-  "updatedAt": "2027-01-02T02:42:58.115Z",
+  "updatedAt": "2027-01-02T03:40:59.638Z",
   "count": 57,
   "matchedOddsCount": 0,
-  "skippedFinished": 2,
+  "skippedFinished": 3,
   "matches": [
     {
       "id": "av_219022",
       "league": "JPN_SV_W",
       "commenceTime": "2027-01-02T06:05:00+03:00",
-      "liveScore": null,
+      "liveScore": "1-0 (S2)",
       "hasStats": false,
       "homeTeam": "Osaka Marvelous W",
       "awayTeam": "Himeji Victorina W",
