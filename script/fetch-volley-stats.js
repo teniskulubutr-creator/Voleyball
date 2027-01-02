@@ -4,23 +4,33 @@ const path = require('path');
 const API_KEY = process.env.API_VOLLEYBALL_KEY || '';
 const BASE_URL = 'https://v1.volleyball.api-sports.io';
 
-const LEAGUE_MAP = {
-  SULTANLAR: [137],
-  EFELER: [136],
-  CL_WOMEN: [11],
-  CL_MEN: [10],
-  SERIE_A1_W: [45],
-  SUPERLEGA_M: [44],
-  PLUSLIGA: [67],
-  GER_BL_W: [36],
-  BRA_SL_W: [23]
-};
+// Ülke ve lig adına göre index.html LEAGUES kodlarına akıllı eşleştirme
+function mapLeagueCode(leagueObj) {
+  const name = (leagueObj?.name || '').toLowerCase();
+  const country = (leagueObj?.country?.name || '').toLowerCase();
+  const isWomen = /women|kadin|female|\(w\)|f\b|sultanlar|tauron|serie a1 women/i.test(name);
 
-function findLeagueCode(leagueId) {
-  for (const [code, ids] of Object.entries(LEAGUE_MAP)) {
-    if (ids.includes(Number(leagueId))) return code;
-  }
-  return null;
+  if (country.includes('turkey')) return isWomen ? 'SULTANLAR' : 'EFELER';
+  if (name.includes('champions league')) return isWomen ? 'CL_WOMEN' : 'CL_MEN';
+  if (name.includes('cev cup')) return isWomen ? 'CEV_CUP_W' : 'CEV_CUP_M';
+  if (country.includes('italy')) return isWomen ? 'SERIE_A1_W' : 'SUPERLEGA_M';
+  if (country.includes('poland')) return isWomen ? 'TAURON_W' : 'PLUSLIGA';
+  if (country.includes('germany')) return isWomen ? 'GER_BL_W' : 'GER_BL_M';
+  if (country.includes('russia')) return isWomen ? 'RUS_SL_W' : 'RUS_SL_M';
+  if (country.includes('brazil')) return isWomen ? 'BRA_SL_W' : 'BRA_SL_M';
+  if (country.includes('czech')) return isWomen ? 'CZE_EL_W' : 'CZE_EL_M';
+  if (country.includes('china')) return isWomen ? 'CHN_CVL_W' : 'CHN_CVL_M';
+  if (country.includes('france')) return isWomen ? 'FRA_LA_W' : 'FRA_LA_M';
+  if (country.includes('japan')) return isWomen ? 'JPN_SV_W' : 'JPN_SV_M';
+  if (country.includes('korea')) return isWomen ? 'KOR_VL_W' : 'KOR_VL_M';
+  if (country.includes('greece')) return isWomen ? 'GRE_A1_W' : 'GRE_A1_M';
+  if (country.includes('belgium')) return 'BEL_M';
+  if (country.includes('netherlands')) return 'NED_ER_W';
+  if (country.includes('serbia')) return 'SRB_SL_W';
+  if (name.includes('nations league') || name.includes('vnl')) return isWomen ? 'VNL_W' : 'VNL_M';
+
+  // Listede yoksa kendi lig adını koruyarak ekle (maç kaybolmaz)
+  return (leagueObj?.name || 'VOLLEY').toUpperCase().replace(/[^A-Z0-9]+/g, '_').slice(0, 18);
 }
 
 async function apiGet(endpoint) {
@@ -94,29 +104,36 @@ async function main() {
     process.exit(1);
   }
 
-  const dates = [getDateStr(0), getDateStr(1)];
+  // Bugün + Yarın + Ertesi Gün
+  const dates = [getDateStr(0), getDateStr(1), getDateStr(2)];
   const matches = [];
+  const seenIds = new Set();
 
   for (const dt of dates) {
     console.log(`Fikstür çekiliyor: ${dt}`);
     const games = await apiGet(`/games?date=${dt}`);
-    for (const g of games) {
-      const code = findLeagueCode(g.league?.id);
-      if (!code) continue;
+    console.log(`  -> ${dt} için API'den dönen toplam maç: ${games.length}`);
 
+    for (const g of games) {
+      if (seenIds.has(g.id)) continue;
+      seenIds.add(g.id);
+
+      const code = mapLeagueCode(g.league);
       const isLive = ['S1', 'S2', 'S3', 'S4', 'S5', 'LIVE'].includes(g.status?.short);
       const liveScore = isLive
         ? `${g.scores?.home ?? 0}-${g.scores?.away ?? 0} (${g.status?.short})`
         : null;
 
+      // İlk 20 maç için oran çek (ücretsiz plan günlük istek limitini korumak adına)
       let odds = {};
-      if (matches.length < 12) {
+      if (matches.length < 20) {
         odds = await fetchOddsForGame(g.id);
       }
 
       matches.push({
         id: `av_${g.id}`,
         league: code,
+        leagueName: g.league?.name || code,
         commenceTime: g.date,
         liveScore,
         hasStats: Boolean(odds.ml1 && odds.ml2),
@@ -139,7 +156,7 @@ async function main() {
 
   const outPath = path.resolve(process.cwd(), 'stats.json');
   fs.writeFileSync(outPath, JSON.stringify(payload, null, 2), 'utf8');
-  console.log(`Tamamlandı: ${matches.length} maç stats.json dosyasına yazıldı.`);
+  console.log(`Tamamlandı: Toplam ${matches.length} maç stats.json dosyasına yazıldı.`);
 }
 
 main().catch(err => {
