@@ -2,7 +2,8 @@ name: Update VolleyStats
 
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    # Ücretsiz API limitini aşmamak için 2 saatte bir çalışır (UTC)
+    - cron: '0 */2 * * *'
   workflow_dispatch:
 
 permissions:
