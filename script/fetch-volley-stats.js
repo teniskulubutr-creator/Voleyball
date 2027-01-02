@@ -4,7 +4,6 @@ const path = require('path');
 const API_KEY = process.env.API_VOLLEYBALL_KEY || '';
 const BASE_URL = 'https://v1.volleyball.api-sports.io';
 
-// Ülke ve lig adına göre index.html LEAGUES kodlarına akıllı eşleştirme
 function mapLeagueCode(leagueObj) {
   const name = (leagueObj?.name || '').toLowerCase();
   const country = (leagueObj?.country?.name || '').toLowerCase();
@@ -29,7 +28,6 @@ function mapLeagueCode(leagueObj) {
   if (country.includes('serbia')) return 'SRB_SL_W';
   if (name.includes('nations league') || name.includes('vnl')) return isWomen ? 'VNL_W' : 'VNL_M';
 
-  // Listede yoksa kendi lig adını koruyarak ekle (maç kaybolmaz)
   return (leagueObj?.name || 'VOLLEY').toUpperCase().replace(/[^A-Z0-9]+/g, '_').slice(0, 18);
 }
 
@@ -57,7 +55,6 @@ async function fetchOddsForGame(gameId) {
     const bets = bm.bets || [];
     const out = {};
 
-    // Maç Sonucu (MS 1 / MS 2)
     const winnerBet = bets.find(b => b.id === 1 || /Home\/Away|Winner/i.test(b.name));
     if (winnerBet?.values) {
       const h = winnerBet.values.find(v => /Home/i.test(v.value));
@@ -66,7 +63,6 @@ async function fetchOddsForGame(gameId) {
       if (a) out.ml2 = Number(a.odd);
     }
 
-    // Toplam Sayı Alt / Üst
     const ouBet = bets.find(b => /Over\/Under/i.test(b.name) && !/Set/i.test(b.name));
     if (ouBet?.values) {
       const overVal = ouBet.values.find(v => /^Over\s/i.test(v.value));
@@ -79,7 +75,6 @@ async function fetchOddsForGame(gameId) {
       }
     }
 
-    // Puan Handikap (HMS)
     const hcpBet = bets.find(b => /Handicap/i.test(b.name) && !/Set/i.test(b.name));
     if (hcpBet?.values) {
       const h = hcpBet.values.find(v => /^Home/i.test(v.value));
@@ -104,27 +99,38 @@ async function main() {
     process.exit(1);
   }
 
-  // Bugün + Yarın + Ertesi Gün
   const dates = [getDateStr(0), getDateStr(1), getDateStr(2)];
   const matches = [];
   const seenIds = new Set();
+  const FINISHED_STATUSES = ['FT', 'AET', 'POST', 'CANC', 'ABD', 'AWD', 'WO'];
 
   for (const dt of dates) {
     console.log(`Fikstür çekiliyor: ${dt}`);
     const games = await apiGet(`/games?date=${dt}`);
-    console.log(`  -> ${dt} için API'den dönen toplam maç: ${games.length}`);
-
     for (const g of games) {
       if (seenIds.has(g.id)) continue;
       seenIds.add(g.id);
 
+      const status = g.status?.short || '';
+      const isLive = ['S1', 'S2', 'S3', 'S4', 'S5', 'LIVE'].includes(status);
+
+      // Bitmiş, iptal veya ertelenmiş maçları atla
+      if (FINISHED_STATUSES.includes(status)) continue;
+
+      // Başlama saati 3 saatten fazla geçmiş ve canlı olmayan maçları atla
+      if (!isLive && g.date) {
+        const matchTs = new Date(g.date).getTime();
+        if (matchTs < Date.now() - 3 * 60 * 60 * 1000) continue;
+      }
+
       const code = mapLeagueCode(g.league);
-      const isLive = ['S1', 'S2', 'S3', 'S4', 'S5', 'LIVE'].includes(g.status?.short);
+      const countryName = g.league?.country?.name ? `${g.league.country.name} • ` : '';
+      const leagueFullName = `${countryName}${g.league?.name || code}`;
+
       const liveScore = isLive
-        ? `${g.scores?.home ?? 0}-${g.scores?.away ?? 0} (${g.status?.short})`
+        ? `${g.scores?.home ?? 0}-${g.scores?.away ?? 0} (${status})`
         : null;
 
-      // İlk 20 maç için oran çek (ücretsiz plan günlük istek limitini korumak adına)
       let odds = {};
       if (matches.length < 20) {
         odds = await fetchOddsForGame(g.id);
@@ -133,7 +139,8 @@ async function main() {
       matches.push({
         id: `av_${g.id}`,
         league: code,
-        leagueName: g.league?.name || code,
+        leagueName: leagueFullName,
+        status,
         commenceTime: g.date,
         liveScore,
         hasStats: Boolean(odds.ml1 && odds.ml2),
@@ -148,15 +155,22 @@ async function main() {
     }
   }
 
+  // Lig bazlı maç sayıları özeti
+  const leagueCounts = {};
+  for (const m of matches) {
+    leagueCounts[m.league] = (leagueCounts[m.league] || 0) + 1;
+  }
+
   const payload = {
     updatedAt: new Date().toISOString(),
     count: matches.length,
+    leagueCounts,
     matches
   };
 
   const outPath = path.resolve(process.cwd(), 'stats.json');
   fs.writeFileSync(outPath, JSON.stringify(payload, null, 2), 'utf8');
-  console.log(`Tamamlandı: Toplam ${matches.length} maç stats.json dosyasına yazıldı.`);
+  console.log(`Tamamlandı: ${matches.length} aktif/gelecek maç stats.json dosyasına yazıldı.`);
 }
 
 main().catch(err => {
