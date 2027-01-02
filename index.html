@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0f172a" />
-  <title>VolleySci AI — Voleybol Maç &amp; Set Tahmin Botu</title>
+  <title>VolleySci AI — Voleybol Maç, Set &amp; Arbitraj Botu</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -37,7 +37,7 @@
         </div>
         <div>
           <h1 class="text-base font-extrabold tracking-tight text-white leading-none">VolleySci AI</h1>
-          <p class="text-[11px] text-slate-400 mt-0.5">Set/HMS • 1-4. Set • +EV &amp; CLV</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Set/HMS • Arbitraj &amp; İddaa • +EV &amp; CLV</p>
         </div>
       </div>
       <div class="flex items-center gap-1.5">
@@ -73,6 +73,8 @@
           <option value="hcp25_2">Set Hcp +2.5 (D)</option>
           <option value="ptsHcp1">HMS 1 (Ev Handikaplı)</option>
           <option value="ptsHcp2">HMS 2 (Dep Handikaplı)</option>
+          <option value="set1Hcp1">1. Set Puan Hcp (Ev)</option>
+          <option value="set1Hcp2">1. Set Puan Hcp (Dep)</option>
           <option value="set1">1. Set Kazananı</option>
           <option value="set2">2. Set Kazananı</option>
           <option value="set3">3. Set Kazananı</option>
@@ -131,7 +133,10 @@
               <span class="text-[11px] font-semibold text-cyan-400 uppercase tracking-wider" id="resLeagueTag">VOLEYBOL MAÇ TAHMİNİ</span>
               <h3 class="text-base font-extrabold text-white mt-0.5" id="resMatchTitle">Takım A vs Takım B</h3>
             </div>
-            <span id="resSetsBadge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-semibold text-slate-300 border border-slate-700">Bekl. Set: 4.1</span>
+            <div class="flex flex-col items-end gap-1">
+              <span id="resSetsBadge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-semibold text-slate-300 border border-slate-700">Bekl. Set: 4.1</span>
+              <button id="btnSendToArb" class="px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-[10px] font-bold">⇄ Arbitraja Aktar</button>
+            </div>
           </div>
 
           <div class="rounded-xl bg-slate-800/80 border border-slate-700/70 p-3 space-y-2">
@@ -189,6 +194,15 @@
                 <div id="resPtsHcpAway" class="text-base font-extrabold text-white mt-0.5">%54.0</div>
               </div>
             </div>
+          </div>
+
+          <!-- Çoklu Puan (Sayı) Handikap Matrisi & 1. Set Sayı Handikabı -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Puan Handikap Tablosu (Adil Oranlar)</h4>
+              <span id="resSet1PtsDiffLabel" class="text-[11px] font-semibold text-cyan-300">1. Set Fark: +1.5</span>
+            </div>
+            <div id="resPtsHcpMatrix" class="grid grid-cols-1 gap-1.5 text-xs"></div>
           </div>
 
           <!-- 1. Set, 2. Set, 3. Set, 4. Set Kazananı -->
@@ -257,7 +271,7 @@
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-sm font-extrabold text-white">Özel Voleybol Maç Tahmini</h2>
-            <p class="text-xs text-slate-400">Hücum/Savunma gücü, HMS, set ve oranları gir</p>
+            <p class="text-xs text-slate-400">Hücum/Savunma gücü, HMS, puan handikap ve set oranlarını gir</p>
           </div>
           <select id="simLeagueSelect" class="bg-slate-800 border border-slate-700 text-xs font-bold text-white rounded-xl px-2.5 py-2"></select>
         </div>
@@ -316,6 +330,15 @@
           </div>
         </div>
 
+        <div class="rounded-xl bg-slate-800/60 p-2.5 border border-slate-700/60">
+          <label class="text-[10px] font-bold text-slate-400">1. Set Puan Handikabı (Barem / Ev / Dep)</label>
+          <div class="flex gap-1 mt-1">
+            <input id="inSet1HcpLine" type="number" step="0.5" placeholder="-2.5" class="w-1/3 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-white" />
+            <input id="inSet1HcpHome" type="number" step="0.01" placeholder="Ev" class="w-1/3 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-cyan-300" />
+            <input id="inSet1HcpAway" type="number" step="0.01" placeholder="Dep" class="w-1/3 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-rose-300" />
+          </div>
+        </div>
+
         <div class="grid grid-cols-2 gap-2">
           <div class="rounded-xl bg-slate-800/60 p-2.5 border border-slate-700/60">
             <label class="text-[10px] font-bold text-slate-400">1. Set (E / D) Oranları</label>
@@ -365,7 +388,105 @@
       </div>
     </section>
 
-    <!-- SEKME 3: KASA, CLV & KUPON -->
+    <!-- SEKME 3: ARBİTRAJ & İDDAA BAREM KARŞILAŞTIRMA -->
+    <section id="tab-arbitrage" class="hidden space-y-4">
+      <div class="rounded-2xl bg-slate-900 border border-amber-500/30 p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-white">⇄ Arbitraj (Surebet) &amp; İddaa Barem Karşılaştırma</h2>
+            <p class="text-xs text-slate-400">MS • Alt/Üst • Handikap (HMS) • Koridor (Middle) Taraması</p>
+          </div>
+          <span class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold">PRO</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <div class="col-span-2">
+            <label class="text-[10px] text-slate-400 font-bold">Hızlı Maç Seç (Global Oranları Doldur)</label>
+            <select id="arbMatchSelect" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-semibold text-white"></select>
+          </div>
+          <div>
+            <label class="text-[10px] text-slate-400 font-bold">Toplam Kasa (TL)</label>
+            <input id="arbStake" type="number" step="100" value="1000" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-emerald-400" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 1) MAÇ SONUCU (MS 1 / MS 2) -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
+        <h3 class="text-xs font-extrabold text-cyan-400 uppercase tracking-wider">1. Maç Sonucu (MS 1 / MS 2) Arbitraj</h3>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="rounded-xl bg-slate-800/60 p-2.5 border border-slate-700/60 space-y-1.5">
+            <div class="text-[10px] font-bold text-slate-300 uppercase">Global (En İyi Büro)</div>
+            <div class="flex gap-1.5">
+              <input id="arbGlMl1" type="number" step="0.01" placeholder="MS 1" value="1.85" class="w-1/2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white" />
+              <input id="arbGlMl2" type="number" step="0.01" placeholder="MS 2" value="2.10" class="w-1/2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white" />
+            </div>
+          </div>
+          <div class="rounded-xl bg-slate-800/60 p-2.5 border border-amber-500/25 space-y-1.5">
+            <div class="text-[10px] font-bold text-amber-300 uppercase">İddaa (Yerli Bülten)</div>
+            <div class="flex gap-1.5">
+              <input id="arbIdMl1" type="number" step="0.01" placeholder="MS 1" value="1.72" class="w-1/2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-amber-200" />
+              <input id="arbIdMl2" type="number" step="0.01" placeholder="MS 2" value="2.22" class="w-1/2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-amber-200" />
+            </div>
+          </div>
+        </div>
+        <div id="arbOutMl" class="text-xs"></div>
+      </div>
+
+      <!-- 2) TOPLAM SAYI ALT / ÜST BAREM KARŞILAŞTIRMA -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
+        <h3 class="text-xs font-extrabold text-emerald-400 uppercase tracking-wider">2. Toplam Sayı Alt / Üst &amp; Barem (Middle)</h3>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="rounded-xl bg-slate-800/60 p-2.5 border border-slate-700/60 space-y-1.5">
+            <div class="text-[10px] font-bold text-slate-300 uppercase">Global (Barem / Üst / Alt)</div>
+            <div class="flex gap-1">
+              <input id="arbGlOuLine" type="number" step="0.5" value="182.5" class="w-1/3 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-white" />
+              <input id="arbGlOver" type="number" step="0.01" value="1.92" class="w-1/3 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-emerald-300" />
+              <input id="arbGlUnder" type="number" step="0.01" value="1.92" class="w-1/3 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-rose-300" />
+            </div>
+          </div>
+          <div class="rounded-xl bg-slate-800/60 p-2.5 border border-amber-500/25 space-y-1.5">
+            <div class="text-[10px] font-bold text-amber-300 uppercase">İddaa (Barem / Üst / Alt)</div>
+            <div class="flex gap-1">
+              <input id="arbIdOuLine" type="number" step="0.5" value="180.5" class="w-1/3 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-amber-200" />
+              <input id="arbIdOver" type="number" step="0.01" value="1.85" class="w-1/3 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-emerald-300" />
+              <input id="arbIdUnder" type="number" step="0.01" value="1.85" class="w-1/3 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-rose-300" />
+            </div>
+          </div>
+        </div>
+        <div id="arbOutOu" class="text-xs"></div>
+      </div>
+
+      <!-- 3) HANDİKAPLI MAÇ SONUCU (HMS / PUAN HANDİKAP) -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
+        <h3 class="text-xs font-extrabold text-rose-400 uppercase tracking-wider">3. Handikap (HMS / Puan) &amp; Barem Karşılaştırma</h3>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="rounded-xl bg-slate-800/60 p-2.5 border border-slate-700/60 space-y-1.5">
+            <div class="text-[10px] font-bold text-slate-300 uppercase">Global (Ev Hcp / Ev / Dep)</div>
+            <div class="flex gap-1">
+              <input id="arbGlHcpLine" type="number" step="0.5" value="-6.5" class="w-1/3 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-white" />
+              <input id="arbGlHcpH" type="number" step="0.01" value="1.90" class="w-1/3 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-cyan-300" />
+              <input id="arbGlHcpA" type="number" step="0.01" value="1.95" class="w-1/3 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-rose-300" />
+            </div>
+          </div>
+          <div class="rounded-xl bg-slate-800/60 p-2.5 border border-amber-500/25 space-y-1.5">
+            <div class="text-[10px] font-bold text-amber-300 uppercase">İddaa (Ev Hcp / Ev / Dep)</div>
+            <div class="flex gap-1">
+              <input id="arbIdHcpLine" type="number" step="0.5" value="-4.5" class="w-1/3 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-amber-200" />
+              <input id="arbIdHcpH" type="number" step="0.01" value="1.85" class="w-1/3 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-cyan-300" />
+              <input id="arbIdHcpA" type="number" step="0.01" value="1.85" class="w-1/3 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-rose-300" />
+            </div>
+          </div>
+        </div>
+        <div id="arbOutHcp" class="text-xs"></div>
+      </div>
+
+      <button id="btnCalcArb" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 font-extrabold text-sm text-slate-950 shadow-lg shadow-amber-500/20">
+        Arbitraj &amp; Barem Farklarını Hesapla
+      </button>
+    </section>
+
+    <!-- SEKME 4: KASA, CLV & KUPON -->
     <section id="tab-bankroll" class="hidden space-y-4">
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
         <div class="flex items-center justify-between">
@@ -393,11 +514,12 @@
     </section>
   </main>
 
-  <!-- Alt Mobil Navigasyon -->
+  <!-- Alt Mobil Navigasyon (4 Sekme) -->
   <nav class="fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800 safe-bottom">
-    <div class="max-w-xl mx-auto grid grid-cols-3 h-16">
+    <div class="max-w-xl mx-auto grid grid-cols-4 h-16">
       <button data-tab="matches" class="nav-btn flex flex-col items-center justify-center gap-1 text-cyan-400 font-bold"><i data-lucide="trophy" class="w-5 h-5"></i><span class="text-[10px]">Maçlar</span></button>
       <button data-tab="simulator" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium"><i data-lucide="sliders" class="w-5 h-5"></i><span class="text-[10px]">Özel Maç</span></button>
+      <button data-tab="arbitrage" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium"><i data-lucide="scale" class="w-5 h-5"></i><span class="text-[10px]">Arbitraj</span></button>
       <button data-tab="bankroll" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium"><i data-lucide="wallet" class="w-5 h-5"></i><span class="text-[10px]">Kasa</span></button>
     </div>
   </nav>
@@ -418,45 +540,28 @@ function formatRelDate(dayOffset, hourMinute) {
 }
 
 const LEAGUES = {
-  // TÜRKİYE & AVRUPA KUPALARI
   SULTANLAR: { code: 'SULTANLAR', short: '🇹🇷 Sultanlar (K)', name: 'Türkiye Sultanlar Ligi (K)', hca: 1.8, avgSetPts: 44.5 },
   EFELER: { code: 'EFELER', short: '🇹🇷 Efeler (E)', name: 'Türkiye Efeler Ligi (E)', hca: 2.0, avgSetPts: 45.8 },
   CL_WOMEN: { code: 'CL_WOMEN', short: '🇪🇺 CEV CL (K)', name: 'CEV Şampiyonlar Ligi (K)', hca: 1.6, avgSetPts: 44.0 },
   CL_MEN: { code: 'CL_MEN', short: '🇪🇺 CEV CL (E)', name: 'CEV Şampiyonlar Ligi (E)', hca: 1.9, avgSetPts: 45.5 },
   CEV_CUP_W: { code: 'CEV_CUP_W', short: '🇪🇺 CEV Cup (K)', name: 'CEV Kupası (K)', hca: 1.6, avgSetPts: 44.1 },
   CEV_CUP_M: { code: 'CEV_CUP_M', short: '🇪🇺 CEV Cup (E)', name: 'CEV Kupası (E)', hca: 1.8, avgSetPts: 45.3 },
-
-  // İTALYA & POLONYA
   SERIE_A1_W: { code: 'SERIE_A1_W', short: '🇮🇹 Serie A1 (K)', name: 'İtalya Serie A1 (K)', hca: 1.7, avgSetPts: 44.2 },
   SUPERLEGA_M: { code: 'SUPERLEGA_M', short: '🇮🇹 SuperLega (E)', name: 'İtalya SuperLega (E)', hca: 2.1, avgSetPts: 46.2 },
   PLUSLIGA: { code: 'PLUSLIGA', short: '🇵🇱 PlusLiga (E)', name: 'Polonya PlusLiga (E)', hca: 2.0, avgSetPts: 45.6 },
   TAURON_W: { code: 'TAURON_W', short: '🇵🇱 Tauron (K)', name: 'Polonya Tauron Liga (K)', hca: 1.7, avgSetPts: 44.4 },
-
-  // ALMANYA
   GER_BL_W: { code: 'GER_BL_W', short: '🇩🇪 Bundesliga (K)', name: 'Almanya Bundesliga (K)', hca: 1.8, avgSetPts: 44.3 },
   GER_BL_M: { code: 'GER_BL_M', short: '🇩🇪 Bundesliga (E)', name: 'Almanya Bundesliga (E)', hca: 1.9, avgSetPts: 45.4 },
-
-  // RUSYA
   RUS_SL_W: { code: 'RUS_SL_W', short: '🇷🇺 Superliga (K)', name: 'Rusya Superliga (K)', hca: 2.2, avgSetPts: 44.6 },
   RUS_SL_M: { code: 'RUS_SL_M', short: '🇷🇺 Superliga (E)', name: 'Rusya Superliga (E)', hca: 2.3, avgSetPts: 46.0 },
-
-  // BREZİLYA
   BRA_SL_W: { code: 'BRA_SL_W', short: '🇧🇷 Superliga (K)', name: 'Brezilya Superliga (K)', hca: 2.1, avgSetPts: 44.5 },
   BRA_SL_M: { code: 'BRA_SL_M', short: '🇧🇷 Superliga (E)', name: 'Brezilya Superliga (E)', hca: 2.2, avgSetPts: 45.9 },
-
-  // ÇEK CUMHURİYETİ
   CZE_EL_W: { code: 'CZE_EL_W', short: '🇨🇿 Extraliga (K)', name: 'Çekya Extraliga (K)', hca: 1.8, avgSetPts: 44.0 },
   CZE_EL_M: { code: 'CZE_EL_M', short: '🇨🇿 Extraliga (E)', name: 'Çekya Extraliga (E)', hca: 1.9, avgSetPts: 45.2 },
-
-  // ÇİN
   CHN_CVL_W: { code: 'CHN_CVL_W', short: '🇨🇳 CVL (K)', name: 'Çin Voleybol Ligi (K)', hca: 2.0, avgSetPts: 44.2 },
   CHN_CVL_M: { code: 'CHN_CVL_M', short: '🇨🇳 CVL (E)', name: 'Çin Voleybol Ligi (E)', hca: 2.0, avgSetPts: 45.0 },
-
-  // FRANSA
   FRA_LA_W: { code: 'FRA_LA_W', short: '🇫🇷 Ligue A (K)', name: 'Fransa Ligue A (K)', hca: 1.8, avgSetPts: 44.6 },
   FRA_LA_M: { code: 'FRA_LA_M', short: '🇫🇷 Ligue A (E)', name: 'Fransa Ligue A (E)', hca: 1.9, avgSetPts: 45.8 },
-
-  // ASYA & AMERİKA & DİĞER AVRUPA
   JPN_SV_W: { code: 'JPN_SV_W', short: '🇯🇵 SV.League (K)', name: 'Japonya SV.League (K)', hca: 1.7, avgSetPts: 45.0 },
   JPN_SV_M: { code: 'JPN_SV_M', short: '🇯🇵 SV.League (E)', name: 'Japonya SV.League (E)', hca: 1.8, avgSetPts: 46.1 },
   KOR_VL_W: { code: 'KOR_VL_W', short: '🇰🇷 V-League (K)', name: 'G. Kore V-League (K)', hca: 1.6, avgSetPts: 44.9 },
@@ -509,7 +614,6 @@ function devigTwoWay(odds1, odds2) {
   const i1 = 1 / odds1;
   const i2 = 1 / odds2;
   const sum = i1 + i2;
-  // Power/Proportional hibrit vig temizleme
   return { p1: i1 / sum, p2: i2 / sum, marginPct: (sum - 1) * 100 };
 }
 
@@ -517,19 +621,15 @@ function predictVolleyMatch(m) {
   const l = LEAGUES[m.league] || LEAGUES.SULTANLAR;
   const mk = m.markets || {};
 
-  // 1) Güç farkı (Hücum/Savunma + Saha Avantajı)
   const hStr = ((m.home.off || 105) - (m.home.def || 95)) + l.hca;
   const aStr = (m.away.off || 105) - (m.away.def || 95);
   const diff = hStr - aStr;
 
-  // Temel tek set kazanma olasılığı (Model)
   let pSet = 1 / (1 + Math.exp(-diff / 11.2));
 
-  // 2) Büroların adil (de-vig) olasılığı ile kıyaslama & Bayesian Shrinkage
   const devigML = devigTwoWay(mk.ml1, mk.ml2);
   let marketImpliedSet = null;
   if (devigML) {
-    // Best-of-5 maç olasılığını tersine çevirerek piyasanın beklediği tek set olasılığını bul
     let lo = 0.05, hi = 0.95;
     for (let i = 0; i < 20; i++) {
       const mid = (lo + hi) / 2;
@@ -538,19 +638,14 @@ function predictVolleyMatch(m) {
       if (pWinMid < devigML.p1) lo = mid; else hi = mid;
     }
     marketImpliedSet = (lo + hi) / 2;
-    // %65 Model + %35 Keskin Piyasa harmanlaması (Overfitting önleyici)
     pSet = 0.65 * pSet + 0.35 * marketImpliedSet;
   }
 
   const q = 1 - pSet;
-
-  // 3) Momentum / Korelasyon (rho) destekli Markov Set Dağılımı
-  // Öne geçen takımın sonraki setlerde hafif psikolojik/taktik üstünlüğü (+0.018)
   const rho = 0.018;
   const pH_up = Math.min(0.95, pSet + rho);
   const pA_up = Math.min(0.95, q + rho);
 
-  // 3-0, 3-1, 3-2, 2-3, 1-3, 0-3 (Normalize edilmiş)
   let p30 = pSet * pH_up * Math.min(0.96, pH_up + rho * 0.5);
   let p31 = 3 * Math.pow(pSet, 3) * q * (1 - 0.15 * rho);
   let p32 = 6 * Math.pow(pSet, 3) * Math.pow(q, 2) * (1 - 0.25 * rho);
@@ -569,14 +664,12 @@ function predictVolleyMatch(m) {
   const pHcpHome25 = p30;
   const pHcpAway25 = 1 - p30;
 
-  // Set bazlı (1-4. set) kazanma olasılıkları
   const pSet1 = 1 / (1 + Math.exp(-(diff + 0.65) / 11.2));
   const pSet2 = pSet;
   const pSet3 = Math.max(0.05, Math.min(0.95, pSet - 0.008));
   const pSet4 = Math.max(0.05, Math.min(0.95, pSet - 0.012));
 
-  // 4) Deuce (Uzatma) ve Rekabet Düzeyine Göre Dinamik Sayı Modeli
-  const competitiveness = 1 - Math.abs(pSet - 0.5) * 1.6; // 0 ile 1 arası
+  const competitiveness = 1 - Math.abs(pSet - 0.5) * 1.6;
   const dynSetPts = l.avgSetPts + competitiveness * 1.45;
 
   const expSets = 3 * (p30 + p03) + 4 * (p31 + p13) + 5 * (p32 + p23);
@@ -586,27 +679,38 @@ function predictVolleyMatch(m) {
     + (4 * dynSetPts) * (p31 + p13)
     + (4 * dynSetPts + 25.8) * (p32 + p23);
 
-  // Beklenen Sayı Farkı (Ev - Dep) & Dinamik Varyanslı HMS (Handikaplı MS)
   const expPtsDiff = diff * 0.98 * (expSets / 3.9);
   const ptsHcpLine = (mk.ptsHcpLine !== null && mk.ptsHcpLine !== undefined && mk.ptsHcpLine !== '' && !Number.isNaN(Number(mk.ptsHcpLine)))
     ? Number(mk.ptsHcpLine)
     : -Math.round((Math.abs(expPtsDiff) + 0.5) * 2) / 2 * (expPtsDiff >= 0 ? 1 : -1);
 
-  const ptsHcpStdDev = 9.5 + (expSets - 3) * 3.8; // 3 sette dar, 5 sette geniş varyans
+  const ptsHcpStdDev = 9.5 + (expSets - 3) * 3.8;
   const pPtsHcpHome = phi((expPtsDiff + ptsHcpLine) / ptsHcpStdDev);
   const pPtsHcpAway = 1 - pPtsHcpHome;
 
+  const baseHcp = Math.round(ptsHcpLine - 0.5) + 0.5;
+  const ptsHcpOffsets = [-6, -3, 0, 3, 6];
+  const ptsHcpMatrix = ptsHcpOffsets.map(off => {
+    const line = baseHcp + off;
+    const pH = phi((expPtsDiff + line) / ptsHcpStdDev);
+    const pA = 1 - pH;
+    return { line, pHome: pH, pAway: pA, fairHome: pH > 0.01 ? (1 / pH) : 99, fairAway: pA > 0.01 ? (1 / pA) : 99 };
+  });
+
+  const expSet1PtsDiff = (expPtsDiff / Math.max(3, expSets)) + 0.35;
+  const set1HcpStd = 5.8;
+  const set1HcpLine = (mk.set1HcpLine !== null && mk.set1HcpLine !== undefined && mk.set1HcpLine !== '' && !Number.isNaN(Number(mk.set1HcpLine)))
+    ? Number(mk.set1HcpLine)
+    : -Math.round((Math.abs(expSet1PtsDiff) + 0.5) * 2) / 2 * (expSet1PtsDiff >= 0 ? 1 : -1);
+  const pSet1HcpHome = phi((expSet1PtsDiff + set1HcpLine) / set1HcpStd);
+  const pSet1HcpAway = 1 - pSet1HcpHome;
+
   const scores = [
-    { label: '3 - 0', p: p30 },
-    { label: '3 - 1', p: p31 },
-    { label: '3 - 2', p: p32 },
-    { label: '2 - 3', p: p23 },
-    { label: '1 - 3', p: p13 },
-    { label: '0 - 3', p: p03 }
+    { label: '3 - 0', p: p30 }, { label: '3 - 1', p: p31 }, { label: '3 - 2', p: p32 },
+    { label: '2 - 3', p: p23 }, { label: '1 - 3', p: p13 }, { label: '0 - 3', p: p03 }
   ];
   const bestScore = [...scores].sort((a, b) => b.p - a.p)[0].label;
 
-  // 5) +EV ve Çeyrek Kelly (Maks %3 risk sınırı)
   const minEv = Number(document.getElementById('inMinEv')?.value || 0.03);
   const recs = [];
   const check = (market, pick, line, odds, prob) => {
@@ -614,12 +718,7 @@ function predictVolleyMatch(m) {
     const ev = prob * odds - 1;
     if (ev >= minEv) {
       const kellyFull = ev / (odds - 1);
-      recs.push({
-        market, pick, line, odds,
-        prob: prob * 100,
-        ev: ev * 100,
-        stakePct: Math.min(3, Math.max(0.25, kellyFull * 25))
-      });
+      recs.push({ market, pick, line, odds, prob: prob * 100, ev: ev * 100, stakePct: Math.min(3, Math.max(0.25, kellyFull * 25)) });
     }
   };
 
@@ -634,6 +733,11 @@ function predictVolleyMatch(m) {
   const awayLineStr = -ptsHcpLine > 0 ? `+${-ptsHcpLine}` : `${-ptsHcpLine}`;
   check('Handikaplı MS', `HMS 1 (${lineStr})`, '', mk.ptsHcpHome, pPtsHcpHome);
   check('Handikaplı MS', `HMS 2 (${awayLineStr})`, '', mk.ptsHcpAway, pPtsHcpAway);
+
+  const s1H = set1HcpLine > 0 ? `+${set1HcpLine}` : `${set1HcpLine}`;
+  const s1A = -set1HcpLine > 0 ? `+${-set1HcpLine}` : `${-set1HcpLine}`;
+  check('1. Set Puan Hcp', `Ev (${s1H})`, '', mk.set1HcpHome, pSet1HcpHome);
+  check('1. Set Puan Hcp', `Dep (${s1A})`, '', mk.set1HcpAway, pSet1HcpAway);
 
   check('1. Set', 'Ev', '', mk.set1H, pSet1);
   check('1. Set', 'Dep', '', mk.set1A, 1 - pSet1);
@@ -657,8 +761,147 @@ function predictVolleyMatch(m) {
     pSet, pSet1, pSet2, pSet3, pSet4,
     pHomeWin, pAwayWin, pHcpHome15, pHcpAway15, pHcpHome25, pHcpAway25,
     expPtsDiff, ptsHcpLine, pPtsHcpHome, pPtsHcpAway,
+    ptsHcpMatrix, expSet1PtsDiff, set1HcpLine, pSet1HcpHome, pSet1HcpAway,
     expSets, tieBreakProb, expTotalPts, bestScore, scores, recs
   };
+}
+
+// ==================== ARBİTRAJ & İDDAA BAREM KARŞILAŞTIRMA MOTORU ====================
+function calcTwoWayArb(oA, oB, stakeTotal) {
+  if (!(oA > 1 && oB > 1 && stakeTotal > 0)) return null;
+  const invSum = (1 / oA) + (1 / oB);
+  const edgePct = (1 - invSum) * 100;
+  const roiPct = ((1 / invSum) - 1) * 100;
+  const sA = stakeTotal * ((1 / oA) / invSum);
+  const sB = stakeTotal - sA;
+  const payout = sA * oA;
+  const profit = payout - stakeTotal;
+  return { isArb: invSum < 1, invSum, edgePct, roiPct, sA, sB, payout, profit };
+}
+
+function renderArbCard(elId, title, labelA, oA, srcA, labelB, oB, srcB, stakeTotal, extraHtml = '') {
+  const el = document.getElementById(elId);
+  const res = calcTwoWayArb(oA, oB, stakeTotal);
+  if (!res) {
+    el.innerHTML = `<div class="rounded-xl bg-slate-800/50 border border-slate-700 p-2.5 text-slate-400">Geçerli iki taraf oranı girin.</div>`;
+    return;
+  }
+  const badge = res.isArb
+    ? `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-extrabold">🔥 SUREBET +%${res.roiPct.toFixed(2)}</span>`
+    : `<span class="px-2 py-0.5 rounded bg-slate-700 text-slate-300 font-bold">Marj: %${((res.invSum - 1) * 100).toFixed(2)}</span>`;
+
+  const boxCls = res.isArb ? 'bg-emerald-500/10 border-emerald-500/35' : 'bg-slate-800/60 border-slate-700/70';
+  el.innerHTML = `
+    <div class="rounded-xl border ${boxCls} p-3 space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-bold text-white">${title}</span>
+        ${badge}
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-[11px]">
+        <div class="rounded-lg bg-slate-900/70 p-2 border border-slate-700/60">
+          <div class="text-slate-400">${srcA} • <strong class="text-cyan-300">${labelA}</strong></div>
+          <div class="text-white font-extrabold mt-0.5">@ ${oA.toFixed(2)} → <span class="text-emerald-400">${res.sA.toFixed(0)} TL</span></div>
+        </div>
+        <div class="rounded-lg bg-slate-900/70 p-2 border border-slate-700/60">
+          <div class="text-slate-400">${srcB} • <strong class="text-rose-300">${labelB}</strong></div>
+          <div class="text-white font-extrabold mt-0.5">@ ${oB.toFixed(2)} → <span class="text-emerald-400">${res.sB.toFixed(0)} TL</span></div>
+        </div>
+      </div>
+      <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-700/50">
+        <span class="text-slate-300">Dönüş: <strong class="text-white">${res.payout.toFixed(0)} TL</strong></span>
+        <span class="${res.profit >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-extrabold">Net: ${res.profit >= 0 ? '+' : ''}${res.profit.toFixed(0)} TL</span>
+      </div>
+      ${extraHtml}
+    </div>`;
+}
+
+function runArbitrageComparison() {
+  const stake = Number(document.getElementById('arbStake').value || 1000);
+
+  // 1) MS 1 / MS 2 — En iyi çapraz kombinasyonu seç
+  const gl1 = Number(document.getElementById('arbGlMl1').value || 0);
+  const gl2 = Number(document.getElementById('arbGlMl2').value || 0);
+  const id1 = Number(document.getElementById('arbIdMl1').value || 0);
+  const id2 = Number(document.getElementById('arbIdMl2').value || 0);
+
+  const best1 = gl1 >= id1 ? { o: gl1, s: 'Global' } : { o: id1, s: 'İddaa' };
+  const best2 = gl2 >= id2 ? { o: gl2, s: 'Global' } : { o: id2, s: 'İddaa' };
+  renderArbCard('arbOutMl', 'En İyi Çapraz MS Kombinasyonu', 'MS 1', best1.o, best1.s, 'MS 2', best2.o, best2.s, stake);
+
+  // 2) Toplam Sayı Alt / Üst & Barem Farkı (Middle)
+  const glOuL = Number(document.getElementById('arbGlOuLine').value || 0);
+  const glO = Number(document.getElementById('arbGlOver').value || 0);
+  const glU = Number(document.getElementById('arbGlUnder').value || 0);
+  const idOuL = Number(document.getElementById('arbIdOuLine').value || 0);
+  const idO = Number(document.getElementById('arbIdOver').value || 0);
+  const idU = Number(document.getElementById('arbIdUnder').value || 0);
+
+  const ouDiff = glOuL - idOuL;
+  let ouExtra = `<div class="text-[11px] text-slate-300">Barem Farkı: <strong>${Math.abs(ouDiff).toFixed(1)} sayı</strong> (Global ${glOuL} vs İddaa ${idOuL})</div>`;
+  let ouPickA = { l: `ÜST ${idOuL}`, o: idO, s: 'İddaa' };
+  let ouPickB = { l: `ALT ${glOuL}`, o: glU, s: 'Global' };
+  if (ouDiff > 0) {
+    ouExtra += `<div class="rounded-lg bg-amber-500/15 border border-amber-500/30 p-1.5 text-[11px] text-amber-300 font-semibold">🎯 Middle (Koridor): Toplam sayı <b>${idOuL} ile ${glOuL}</b> arasında biterse 2 bahis birden kazanır!</div>`;
+  } else if (ouDiff < 0) {
+    ouPickA = { l: `ÜST ${glOuL}`, o: glO, s: 'Global' };
+    ouPickB = { l: `ALT ${idOuL}`, o: idU, s: 'İddaa' };
+    ouExtra += `<div class="rounded-lg bg-amber-500/15 border border-amber-500/30 p-1.5 text-[11px] text-amber-300 font-semibold">🎯 Middle (Koridor): Toplam sayı <b>${glOuL} ile ${idOuL}</b> arasında biterse 2 bahis birden kazanır!</div>`;
+  } else {
+    ouPickA = glO >= idO ? { l: `ÜST ${glOuL}`, o: glO, s: 'Global' } : { l: `ÜST ${idOuL}`, o: idO, s: 'İddaa' };
+    ouPickB = glU >= idU ? { l: `ALT ${glOuL}`, o: glU, s: 'Global' } : { l: `ALT ${idOuL}`, o: idU, s: 'İddaa' };
+  }
+  renderArbCard('arbOutOu', 'Alt / Üst Çapraz Tarama', ouPickA.l, ouPickA.o, ouPickA.s, ouPickB.l, ouPickB.o, ouPickB.s, stake, ouExtra);
+
+  // 3) Handikaplı MS (HMS / Puan) & Barem Farkı
+  const glHL = Number(document.getElementById('arbGlHcpLine').value || 0);
+  const glHH = Number(document.getElementById('arbGlHcpH').value || 0);
+  const glHA = Number(document.getElementById('arbGlHcpA').value || 0);
+  const idHL = Number(document.getElementById('arbIdHcpLine').value || 0);
+  const idHH = Number(document.getElementById('arbIdHcpH').value || 0);
+  const idHA = Number(document.getElementById('arbIdHcpA').value || 0);
+
+  const hDiff = idHL - glHL;
+  let hExtra = `<div class="text-[11px] text-slate-300">Handikap Farkı: <strong>${Math.abs(hDiff).toFixed(1)} sayı</strong> (Ev Global ${glHL} vs İddaa ${idHL})</div>`;
+  let hPickA = { l: `Ev ${idHL}`, o: idHH, s: 'İddaa' };
+  let hPickB = { l: `Dep ${-glHL > 0 ? '+' + (-glHL) : -glHL}`, o: glHA, s: 'Global' };
+  if (hDiff > 0) {
+    hExtra += `<div class="rounded-lg bg-amber-500/15 border border-amber-500/30 p-1.5 text-[11px] text-amber-300 font-semibold">🎯 Koridor Fırsatı: İddaa Ev lehine <b>+${hDiff.toFixed(1)} sayı</b> daha avantajlı barem veriyor!</div>`;
+  } else if (hDiff < 0) {
+    hPickA = { l: `Ev ${glHL}`, o: glHH, s: 'Global' };
+    hPickB = { l: `Dep ${-idHL > 0 ? '+' + (-idHL) : -idHL}`, o: idHA, s: 'İddaa' };
+    hExtra += `<div class="rounded-lg bg-amber-500/15 border border-amber-500/30 p-1.5 text-[11px] text-amber-300 font-semibold">🎯 Koridor Fırsatı: Global Ev lehine <b>+${Math.abs(hDiff).toFixed(1)} sayı</b> daha avantajlı barem veriyor!</div>`;
+  } else {
+    hPickA = glHH >= idHH ? { l: `Ev ${glHL}`, o: glHH, s: 'Global' } : { l: `Ev ${idHL}`, o: idHH, s: 'İddaa' };
+    hPickB = glHA >= idHA ? { l: `Dep ${-glHL}`, o: glHA, s: 'Global' } : { l: `Dep ${-idHL}`, o: idHA, s: 'İddaa' };
+  }
+  renderArbCard('arbOutHcp', 'Handikap (HMS) Çapraz Tarama', hPickA.l, hPickA.o, hPickA.s, hPickB.l, hPickB.o, hPickB.s, stake, hExtra);
+}
+
+function populateArbMatchSelect() {
+  const sel = document.getElementById('arbMatchSelect');
+  if (!sel) return;
+  sel.innerHTML = `<option value="">-- Maç Seçin --</option>` + state.matches.map(m =>
+    `<option value="${m.id}">${m.home.name} - ${m.away.name} (${m.league})</option>`
+  ).join('');
+  sel.onchange = () => {
+    const m = state.matches.find(x => x.id === sel.value);
+    if (!m) return;
+    loadMatchIntoArb(m);
+  };
+}
+
+function loadMatchIntoArb(m) {
+  const mk = m.markets || {};
+  const pred = predictVolleyMatch(m);
+  if (mk.ml1) document.getElementById('arbGlMl1').value = mk.ml1;
+  if (mk.ml2) document.getElementById('arbGlMl2').value = mk.ml2;
+  if (mk.totalLine) document.getElementById('arbGlOuLine').value = mk.totalLine;
+  if (mk.overOdds) document.getElementById('arbGlOver').value = mk.overOdds;
+  if (mk.underOdds) document.getElementById('arbGlUnder').value = mk.underOdds;
+  document.getElementById('arbGlHcpLine').value = mk.ptsHcpLine ?? pred.ptsHcpLine;
+  if (mk.ptsHcpHome) document.getElementById('arbGlHcpH').value = mk.ptsHcpHome;
+  if (mk.ptsHcpAway) document.getElementById('arbGlHcpA').value = mk.ptsHcpAway;
+  runArbitrageComparison();
 }
 
 function renderLeaguePills() {
@@ -815,6 +1058,22 @@ function renderAnalysis(res, shouldScroll = false) {
   document.getElementById('resPtsHcpHome').textContent = `%${(res.pPtsHcpHome * 100).toFixed(1)}`;
   document.getElementById('resPtsHcpAway').textContent = `%${(res.pPtsHcpAway * 100).toFixed(1)}`;
 
+  const s1Sign = res.expSet1PtsDiff >= 0 ? '+' : '';
+  document.getElementById('resSet1PtsDiffLabel').textContent = `1. Set Fark: ${s1Sign}${res.expSet1PtsDiff.toFixed(1)}`;
+  const matEl = document.getElementById('resPtsHcpMatrix');
+  if (matEl && Array.isArray(res.ptsHcpMatrix)) {
+    matEl.innerHTML = res.ptsHcpMatrix.map(row => {
+      const hL = row.line > 0 ? `+${row.line}` : `${row.line}`;
+      const aL = -row.line > 0 ? `+${-row.line}` : `${-row.line}`;
+      return `
+        <div class="grid grid-cols-3 items-center rounded-lg bg-slate-800/50 border border-slate-700/50 px-2.5 py-1.5 text-[11px]">
+          <div class="text-cyan-300 font-bold">Ev ${hL}: <span class="text-white">%${(row.pHome * 100).toFixed(1)}</span> <span class="text-slate-400">(${row.fairHome.toFixed(2)})</span></div>
+          <div class="text-center text-[10px] text-slate-400 font-semibold">Barem ${row.line}</div>
+          <div class="text-right text-rose-300 font-bold">Dep ${aL}: <span class="text-white">%${(row.pAway * 100).toFixed(1)}</span> <span class="text-slate-400">(${row.fairAway.toFixed(2)})</span></div>
+        </div>`;
+    }).join('');
+  }
+
   const fmtSet = (idPick, idSub, pH) => {
     const h = pH * 100, a = (1 - pH) * 100;
     const elPick = document.getElementById(idPick);
@@ -915,28 +1174,18 @@ async function fetchStatsJson() {
         away: { name: m.awayTeam, off: m.awayOff || 105, def: m.awayDef || 95 },
         markets: {
           ml1: m.ml1, ml2: m.ml2,
-          hcpHome15: m.hcpHome15 || null,
-          hcpAway15: m.hcpAway15 || null,
-          hcpHome25: m.hcpHome25 || null,
-          hcpAway25: m.hcpAway25 || null,
-          ptsHcpLine: m.ptsHcpLine ?? null,
-          ptsHcpHome: m.ptsHcpHome || null,
-          ptsHcpAway: m.ptsHcpAway || null,
-          set1H: m.set1H || null,
-          set1A: m.set1A || null,
-          set2H: m.set2H || null,
-          set2A: m.set2A || null,
-          set3H: m.set3H || null,
-          set3A: m.set3A || null,
-          set4H: m.set4H || null,
-          set4A: m.set4A || null,
-          totalLine: m.totalLine || null,
-          overOdds: m.overOdds || null,
-          underOdds: m.underOdds || null
+          hcpHome15: m.hcpHome15 || null, hcpAway15: m.hcpAway15 || null,
+          hcpHome25: m.hcpHome25 || null, hcpAway25: m.hcpAway25 || null,
+          ptsHcpLine: m.ptsHcpLine ?? null, ptsHcpHome: m.ptsHcpHome || null, ptsHcpAway: m.ptsHcpAway || null,
+          set1HcpLine: m.set1HcpLine ?? null, set1HcpHome: m.set1HcpHome || null, set1HcpAway: m.set1HcpAway || null,
+          set1H: m.set1H || null, set1A: m.set1A || null, set2H: m.set2H || null, set2A: m.set2A || null,
+          set3H: m.set3H || null, set3A: m.set3A || null, set4H: m.set4H || null, set4A: m.set4A || null,
+          totalLine: m.totalLine || null, overOdds: m.overOdds || null, underOdds: m.underOdds || null
         }
       }));
       renderLeaguePills();
       renderMatchList();
+      populateArbMatchSelect();
       showToast(`${data.matches.length} maç stats.json'dan yüklendi.`);
     } else {
       showToast('stats.json boş; varsayılan fikstür aktif.');
@@ -988,13 +1237,14 @@ function renderSavedBets() {
 }
 
 function switchTab(tab) {
-  ['matches', 'simulator', 'bankroll'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab));
+  ['matches', 'simulator', 'arbitrage', 'bankroll'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab));
   document.querySelectorAll('.nav-btn').forEach(b => {
     const a = b.dataset.tab === tab;
     b.classList.toggle('text-cyan-400', a); b.classList.toggle('font-bold', a);
     b.classList.toggle('text-slate-400', !a);
   });
   if (tab === 'bankroll') { renderClvSummary(); renderSavedBets(); }
+  if (tab === 'arbitrage') { populateArbMatchSelect(); runArbitrageComparison(); }
   if (tab === 'matches' && ACTIVE_MATCH_OBJ) { renderAnalysis(predictVolleyMatch(ACTIVE_MATCH_OBJ), false); }
 }
 
@@ -1004,6 +1254,18 @@ window.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
   document.getElementById('btnNewCustomMatch').onclick = () => switchTab('simulator');
   document.getElementById('btnFetchLive').onclick = fetchStatsJson;
+  document.getElementById('btnSendToArb').onclick = () => {
+    if (ACTIVE_MATCH_OBJ) {
+      switchTab('arbitrage');
+      loadMatchIntoArb(ACTIVE_MATCH_OBJ);
+      showToast('Oranlar Arbitraj sekmesine aktarıldı.');
+    }
+  };
+  document.getElementById('btnCalcArb').onclick = runArbitrageComparison;
+  ['arbStake','arbGlMl1','arbGlMl2','arbIdMl1','arbIdMl2','arbGlOuLine','arbGlOver','arbGlUnder','arbIdOuLine','arbIdOver','arbIdUnder','arbGlHcpLine','arbGlHcpH','arbGlHcpA','arbIdHcpLine','arbIdHcpH','arbIdHcpA'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.oninput = runArbitrageComparison;
+  });
 
   const btnAuto = document.getElementById('btnAutoRefresh');
   btnAuto.onclick = () => {
@@ -1047,6 +1309,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('btnRunCustomSim').onclick = () => {
     const ptsLineVal = document.getElementById('inPtsHcpLine').value.trim();
+    const set1HcpLineVal = document.getElementById('inSet1HcpLine').value.trim();
     const m = {
       league: sel.value,
       home: { name: document.getElementById('inHomeName').value || 'Ev Sahibi', off: Number(document.getElementById('inHomeOff').value), def: Number(document.getElementById('inHomeDef').value) },
@@ -1061,6 +1324,9 @@ window.addEventListener('DOMContentLoaded', () => {
         ptsHcpLine: ptsLineVal === '' ? null : Number(ptsLineVal),
         ptsHcpHome: Number(document.getElementById('inPtsHcpHome').value) || null,
         ptsHcpAway: Number(document.getElementById('inPtsHcpAway').value) || null,
+        set1HcpLine: set1HcpLineVal === '' ? null : Number(set1HcpLineVal),
+        set1HcpHome: Number(document.getElementById('inSet1HcpHome').value) || null,
+        set1HcpAway: Number(document.getElementById('inSet1HcpAway').value) || null,
         set1H: Number(document.getElementById('inSet1H').value) || null,
         set1A: Number(document.getElementById('inSet1A').value) || null,
         set2H: Number(document.getElementById('inSet2H').value) || null,
@@ -1082,6 +1348,7 @@ window.addEventListener('DOMContentLoaded', () => {
   ['lvSetH', 'lvSetA', 'lvPtsH', 'lvPtsA'].forEach(id => document.getElementById(id).oninput = calcLiveVolley);
 
   renderLeaguePills(); renderLeagueHeader(); renderMatchList(); calcLiveVolley(); renderClvSummary();
+  populateArbMatchSelect(); runArbitrageComparison();
   fetchStatsJson();
   lucide.createIcons();
 });
