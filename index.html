@@ -247,6 +247,18 @@
             </div>
           </div>
 
+          <!-- Toplam Sayı Alt / Üst Tutma İhtimali -->
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="rounded-xl bg-slate-800/60 p-2.5 border border-emerald-500/25">
+              <div id="resOuOverLabel" class="text-[10px] text-emerald-300 uppercase font-bold">ÜST (182.5)</div>
+              <div id="resOuOverProb" class="text-base font-extrabold text-white mt-0.5">%50.0</div>
+            </div>
+            <div class="rounded-xl bg-slate-800/60 p-2.5 border border-rose-500/25">
+              <div id="resOuUnderLabel" class="text-[10px] text-rose-300 uppercase font-bold">ALT (182.5)</div>
+              <div id="resOuUnderProb" class="text-base font-extrabold text-white mt-0.5">%50.0</div>
+            </div>
+          </div>
+
           <div>
             <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Tam Set Skoru Olasılıkları</h4>
             <div id="resScoreGrid" class="grid grid-cols-3 gap-2"></div>
@@ -577,17 +589,17 @@ const LEAGUES = {
 };
 
 const INITIAL_MATCHES = [
-  { id: 'v1', league: 'SULTANLAR', time: formatRelDate(0, '19:00'), hasStats: true, home: { name: 'VakıfBank', off: 114.5, def: 90.0 }, away: { name: 'Eczacıbaşı Dynavit', off: 113.8, def: 91.2 }, markets: { ml1: 1.75, ml2: 2.05, totalLine: 182.5, overOdds: 1.85, underOdds: 1.85 } },
-  { id: 'v2', league: 'SULTANLAR', time: formatRelDate(0, '20:00'), hasStats: true, home: { name: 'Fenerbahçe Medicana', off: 115.0, def: 90.5 }, away: { name: 'THY', off: 106.5, def: 96.8 }, markets: { ml1: 1.25, ml2: 3.60, hcpHome15: 1.52, hcpAway15: 2.35, hcpHome25: 2.25, hcpAway25: 1.58, totalLine: 162.5, overOdds: 1.85, underOdds: 1.85 } },
-  { id: 'v3', league: 'EFELER', time: formatRelDate(1, '17:00'), hasStats: true, home: { name: 'Ziraat Bankkart', off: 113.5, def: 91.0 }, away: { name: 'Halkbank', off: 114.0, def: 91.5 }, markets: { ml1: 1.85, ml2: 1.92, totalLine: 185.5, overOdds: 1.85, underOdds: 1.85 } },
-  { id: 'v4', league: 'SERIE_A1_W', time: formatRelDate(1, '20:30'), hasStats: true, home: { name: 'Imoco Conegliano', off: 118.0, def: 87.5 }, away: { name: 'Savino Del Bene Scandicci', off: 112.8, def: 92.0 }, markets: { ml1: 1.20, ml2: 4.10, hcpHome15: 1.45, hcpAway15: 2.55, totalLine: 160.5, overOdds: 1.85, underOdds: 1.85 } },
-  { id: 'v5', league: 'SUPERLEGA_M', time: formatRelDate(1, '21:00'), hasStats: true, home: { name: 'Sir Susa Vim Perugia', off: 116.5, def: 89.0 }, away: { name: 'Itas Trentino', off: 114.2, def: 90.8 }, markets: { ml1: 1.55, ml2: 2.35, totalLine: 184.5, overOdds: 1.85, underOdds: 1.85 } },
-  { id: 'v6', league: 'GER_BL_W', time: formatRelDate(1, '20:00'), hasStats: true, home: { name: 'Allianz MTV Stuttgart', off: 112.5, def: 91.0 }, away: { name: 'SSC Palmberg Schwerin', off: 111.0, def: 92.2 }, markets: { ml1: 1.62, ml2: 2.20, totalLine: 180.5, overOdds: 1.85, underOdds: 1.85 } },
-  { id: 'v7', league: 'RUS_SL_M', time: formatRelDate(1, '19:00'), hasStats: true, home: { name: 'Zenit Kazan', off: 117.0, def: 88.5 }, away: { name: 'Dinamo Moskova', off: 113.5, def: 91.0 }, markets: { ml1: 1.38, ml2: 2.85, totalLine: 175.5, overOdds: 1.85, underOdds: 1.85 } },
-  { id: 'v8', league: 'BRA_SL_W', time: formatRelDate(1, '02:30'), hasStats: true, home: { name: 'Dentil Praia Clube', off: 114.0, def: 90.0 }, away: { name: 'Gerdau Minas', off: 113.2, def: 90.8 }, markets: { ml1: 1.78, ml2: 1.98, totalLine: 183.5, overOdds: 1.85, underOdds: 1.85 } },
-  { id: 'v9', league: 'FRA_LA_M', time: formatRelDate(1, '22:00'), hasStats: true, home: { name: 'Tours VB', off: 113.0, def: 91.5 }, away: { name: 'Chaumont VB 52', off: 111.8, def: 92.5 }, markets: { ml1: 1.65, ml2: 2.15, totalLine: 182.5, overOdds: 1.85, underOdds: 1.85 } },
-  { id: 'v10', league: 'CHN_CVL_W', time: formatRelDate(1, '14:30'), hasStats: true, home: { name: 'Tianjin Bohai Bank', off: 115.5, def: 89.2 }, away: { name: 'Shanghai Bright Ubest', off: 112.0, def: 92.0 }, markets: { ml1: 1.42, ml2: 2.70, totalLine: 174.5, overOdds: 1.85, underOdds: 1.85 } },
-  { id: 'v11', league: 'CZE_EL_M', time: formatRelDate(1, '20:00'), hasStats: true, home: { name: 'České Budějovice', off: 111.5, def: 92.0 }, away: { name: 'VK Lvi Praha', off: 112.2, def: 91.8 }, markets: { ml1: 1.95, ml2: 1.80, totalLine: 184.5, overOdds: 1.85, underOdds: 1.85 } }
+  { id: 'v1', league: 'SULTANLAR', leagueName: 'Türkiye Sultanlar Ligi (K)', time: formatRelDate(0, '19:00'), hasStats: true, home: { name: 'VakıfBank', off: 114.5, def: 90.0 }, away: { name: 'Eczacıbaşı Dynavit', off: 113.8, def: 91.2 }, markets: { ml1: 1.75, ml2: 2.05, totalLine: 182.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v2', league: 'SULTANLAR', leagueName: 'Türkiye Sultanlar Ligi (K)', time: formatRelDate(0, '20:00'), hasStats: true, home: { name: 'Fenerbahçe Medicana', off: 115.0, def: 90.5 }, away: { name: 'THY', off: 106.5, def: 96.8 }, markets: { ml1: 1.25, ml2: 3.60, hcpHome15: 1.52, hcpAway15: 2.35, hcpHome25: 2.25, hcpAway25: 1.58, totalLine: 162.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v3', league: 'EFELER', leagueName: 'Türkiye Efeler Ligi (E)', time: formatRelDate(1, '17:00'), hasStats: true, home: { name: 'Ziraat Bankkart', off: 113.5, def: 91.0 }, away: { name: 'Halkbank', off: 114.0, def: 91.5 }, markets: { ml1: 1.85, ml2: 1.92, totalLine: 185.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v4', league: 'SERIE_A1_W', leagueName: 'İtalya Serie A1 (K)', time: formatRelDate(1, '20:30'), hasStats: true, home: { name: 'Imoco Conegliano', off: 118.0, def: 87.5 }, away: { name: 'Savino Del Bene Scandicci', off: 112.8, def: 92.0 }, markets: { ml1: 1.20, ml2: 4.10, hcpHome15: 1.45, hcpAway15: 2.55, totalLine: 160.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v5', league: 'SUPERLEGA_M', leagueName: 'İtalya SuperLega (E)', time: formatRelDate(1, '21:00'), hasStats: true, home: { name: 'Sir Susa Vim Perugia', off: 116.5, def: 89.0 }, away: { name: 'Itas Trentino', off: 114.2, def: 90.8 }, markets: { ml1: 1.55, ml2: 2.35, totalLine: 184.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v6', league: 'GER_BL_W', leagueName: 'Almanya Bundesliga (K)', time: formatRelDate(1, '20:00'), hasStats: true, home: { name: 'Allianz MTV Stuttgart', off: 112.5, def: 91.0 }, away: { name: 'SSC Palmberg Schwerin', off: 111.0, def: 92.2 }, markets: { ml1: 1.62, ml2: 2.20, totalLine: 180.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v7', league: 'RUS_SL_M', leagueName: 'Rusya Superliga (E)', time: formatRelDate(1, '19:00'), hasStats: true, home: { name: 'Zenit Kazan', off: 117.0, def: 88.5 }, away: { name: 'Dinamo Moskova', off: 113.5, def: 91.0 }, markets: { ml1: 1.38, ml2: 2.85, totalLine: 175.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v8', league: 'BRA_SL_W', leagueName: 'Brezilya Superliga (K)', time: formatRelDate(1, '02:30'), hasStats: true, home: { name: 'Dentil Praia Clube', off: 114.0, def: 90.0 }, away: { name: 'Gerdau Minas', off: 113.2, def: 90.8 }, markets: { ml1: 1.78, ml2: 1.98, totalLine: 183.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v9', league: 'FRA_LA_M', leagueName: 'Fransa Ligue A (E)', time: formatRelDate(1, '22:00'), hasStats: true, home: { name: 'Tours VB', off: 113.0, def: 91.5 }, away: { name: 'Chaumont VB 52', off: 111.8, def: 92.5 }, markets: { ml1: 1.65, ml2: 2.15, totalLine: 182.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v10', league: 'CHN_CVL_W', leagueName: 'Çin Voleybol Ligi (K)', time: formatRelDate(1, '14:30'), hasStats: true, home: { name: 'Tianjin Bohai Bank', off: 115.5, def: 89.2 }, away: { name: 'Shanghai Bright Ubest', off: 112.0, def: 92.0 }, markets: { ml1: 1.42, ml2: 2.70, totalLine: 174.5, overOdds: 1.85, underOdds: 1.85 } },
+  { id: 'v11', league: 'CZE_EL_M', leagueName: 'Çekya Extraliga (E)', time: formatRelDate(1, '20:00'), hasStats: true, home: { name: 'České Budějovice', off: 111.5, def: 92.0 }, away: { name: 'VK Lvi Praha', off: 112.2, def: 91.8 }, markets: { ml1: 1.95, ml2: 1.80, totalLine: 184.5, overOdds: 1.85, underOdds: 1.85 } }
 ];
 
 let state = {
@@ -748,11 +760,16 @@ function predictVolleyMatch(m) {
   check('4. Set', 'Ev', '', mk.set4H, pSet4);
   check('4. Set', 'Dep', '', mk.set4A, 1 - pSet4);
 
+  const activeOuLine = (mk.totalLine && mk.totalLine > 100)
+    ? Number(mk.totalLine)
+    : Math.round(expTotalPts - 0.5) + 0.5;
+  const ouStdDev = 15.5 + (tieBreakProb * 13.5);
+  const pOver = phi((expTotalPts - activeOuLine) / ouStdDev);
+  const pUnder = 1 - pOver;
+
   if (mk.totalLine > 100) {
-    const stdDev = 15.5 + (tieBreakProb * 13.5);
-    const pOver = phi((expTotalPts - mk.totalLine) / stdDev);
     check('Toplam Sayı', 'ÜST', mk.totalLine, mk.overOdds, pOver);
-    check('Toplam Sayı', 'ALT', mk.totalLine, mk.underOdds, 1 - pOver);
+    check('Toplam Sayı', 'ALT', mk.totalLine, mk.underOdds, pUnder);
   }
   recs.sort((a, b) => b.ev - a.ev);
 
@@ -762,7 +779,9 @@ function predictVolleyMatch(m) {
     pHomeWin, pAwayWin, pHcpHome15, pHcpAway15, pHcpHome25, pHcpAway25,
     expPtsDiff, ptsHcpLine, pPtsHcpHome, pPtsHcpAway,
     ptsHcpMatrix, expSet1PtsDiff, set1HcpLine, pSet1HcpHome, pSet1HcpAway,
-    expSets, tieBreakProb, expTotalPts, bestScore, scores, recs
+    expSets, tieBreakProb, expTotalPts,
+    ouLine: activeOuLine, pOver, pUnder,
+    bestScore, scores, recs
   };
 }
 
@@ -818,7 +837,6 @@ function renderArbCard(elId, title, labelA, oA, srcA, labelB, oB, srcB, stakeTot
 function runArbitrageComparison() {
   const stake = Number(document.getElementById('arbStake').value || 1000);
 
-  // 1) MS 1 / MS 2 — En iyi çapraz kombinasyonu seç
   const gl1 = Number(document.getElementById('arbGlMl1').value || 0);
   const gl2 = Number(document.getElementById('arbGlMl2').value || 0);
   const id1 = Number(document.getElementById('arbIdMl1').value || 0);
@@ -828,7 +846,6 @@ function runArbitrageComparison() {
   const best2 = gl2 >= id2 ? { o: gl2, s: 'Global' } : { o: id2, s: 'İddaa' };
   renderArbCard('arbOutMl', 'En İyi Çapraz MS Kombinasyonu', 'MS 1', best1.o, best1.s, 'MS 2', best2.o, best2.s, stake);
 
-  // 2) Toplam Sayı Alt / Üst & Barem Farkı (Middle)
   const glOuL = Number(document.getElementById('arbGlOuLine').value || 0);
   const glO = Number(document.getElementById('arbGlOver').value || 0);
   const glU = Number(document.getElementById('arbGlUnder').value || 0);
@@ -852,7 +869,6 @@ function runArbitrageComparison() {
   }
   renderArbCard('arbOutOu', 'Alt / Üst Çapraz Tarama', ouPickA.l, ouPickA.o, ouPickA.s, ouPickB.l, ouPickB.o, ouPickB.s, stake, ouExtra);
 
-  // 3) Handikaplı MS (HMS / Puan) & Barem Farkı
   const glHL = Number(document.getElementById('arbGlHcpLine').value || 0);
   const glHH = Number(document.getElementById('arbGlHcpH').value || 0);
   const glHA = Number(document.getElementById('arbGlHcpA').value || 0);
@@ -881,7 +897,7 @@ function populateArbMatchSelect() {
   const sel = document.getElementById('arbMatchSelect');
   if (!sel) return;
   sel.innerHTML = `<option value="">-- Maç Seçin --</option>` + state.matches.map(m =>
-    `<option value="${m.id}">${m.home.name} - ${m.away.name} (${m.league})</option>`
+    `<option value="${m.id}">${m.home.name} - ${m.away.name} (${m.leagueName || m.league})</option>`
   ).join('');
   sel.onchange = () => {
     const m = state.matches.find(x => x.id === sel.value);
@@ -906,19 +922,25 @@ function loadMatchIntoArb(m) {
 
 function renderLeaguePills() {
   const el = document.getElementById('leaguePills');
-  const totalCount = state.matches.filter(m => !ONLY_MATCHED || m.hasStats).length;
+  const filtered = state.matches.filter(m => !ONLY_MATCHED || m.hasStats);
   const allBtn = `<button data-league="ALL" class="league-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition ${
     state.activeLeague === 'ALL' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-emerald-300 hover:bg-slate-700'
-  }">🔥 Tümü (${totalCount})</button>`;
+  }">🔥 Tümü (${filtered.length})</button>`;
 
-  const leagueBtns = Object.keys(LEAGUES).map(code => {
-    const count = state.matches.filter(m => m.league === code && (!ONLY_MATCHED || m.hasStats)).length;
+  const leagueCodes = Object.keys(LEAGUES).sort((a, b) => {
+    const ca = filtered.filter(m => m.league === a).length;
+    const cb = filtered.filter(m => m.league === b).length;
+    return cb - ca;
+  });
+
+  const leagueBtns = leagueCodes.map(code => {
+    const count = filtered.filter(m => m.league === code).length;
+    if (count === 0 && state.activeLeague !== code) return '';
     const active = state.activeLeague === code;
-    const label = LEAGUES[code].short || LEAGUES[code].name;
-    const badge = count > 0 ? ` <span class="opacity-80">(${count})</span>` : '';
+    const label = LEAGUES[code].short || LEAGUES[code].name || code;
     return `<button data-league="${code}" class="league-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition ${
-      active ? 'bg-cyan-500 text-slate-950' : (count > 0 ? 'bg-slate-800 text-slate-200 hover:bg-slate-700' : 'bg-slate-900/60 text-slate-500 hover:bg-slate-800')
-    }">${label}${badge}</button>`;
+      active ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
+    }">${label} <span class="opacity-90 font-extrabold">(${count})</span></button>`;
   }).join('');
 
   el.innerHTML = allBtn + leagueBtns;
@@ -970,7 +992,10 @@ function renderMatchList() {
     const mk = m.markets || {};
     const c = clv[m.id];
     const scoreBadge = m.liveScore ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold animate-pulse">CANLI: ${m.liveScore}</span>` : '';
-    const leagueTag = state.activeLeague === 'ALL' ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold">${LEAGUES[m.league]?.short || m.league}</span>` : '';
+    const ouPick = pred.pOver >= pred.pUnder
+      ? `Üst %${(pred.pOver * 100).toFixed(1)}`
+      : `Alt %${(pred.pUnder * 100).toFixed(1)}`;
+    const leagueTag = `<span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-cyan-200 font-bold">${m.leagueName || LEAGUES[m.league]?.short || m.league}</span>`;
     const confColor = topProb >= 75 ? 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30' : (topProb >= 62 ? 'text-cyan-300 bg-cyan-500/15 border-cyan-500/30' : 'text-amber-300 bg-amber-500/15 border-amber-500/30');
     return `
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3.5 space-y-2.5">
@@ -990,7 +1015,7 @@ function renderMatchList() {
           </div>
           <div class="text-right text-xs pl-2 border-l border-slate-800 shrink-0">
             <div class="text-slate-400">MS: <strong class="text-white">${mk.ml1 ?? '-'} / ${mk.ml2 ?? '-'}</strong></div>
-            <div class="text-[11px] text-slate-400 mt-0.5">Skor: <strong class="text-emerald-400">${pred.bestScore}</strong>${bestEv > 0 ? ` • <b class="text-emerald-400">+${bestEv.toFixed(1)}% EV</b>` : ''}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Skor: <strong class="text-emerald-400">${pred.bestScore}</strong> • <span class="text-amber-300 font-bold">${pred.ouLine} ${ouPick}</span>${bestEv > 0 ? ` • <b class="text-emerald-400">+${bestEv.toFixed(1)}% EV</b>` : ''}</div>
           </div>
         </div>
         <div class="flex items-center gap-1.5 flex-wrap text-[10px]">
@@ -1031,7 +1056,7 @@ function renderMatchList() {
 function renderAnalysis(res, shouldScroll = false) {
   const p = document.getElementById('analysisResultPanel');
   p.classList.remove('hidden');
-  document.getElementById('resLeagueTag').textContent = `${res.league.code} BİLİMSEL VOLEYBOL ANALİZİ`;
+  document.getElementById('resLeagueTag').textContent = `${res.league.name || res.league.code} BİLİMSEL ANALİZİ`;
   document.getElementById('resMatchTitle').textContent = `${res.home} vs ${res.away}`;
   document.getElementById('resSetsBadge').textContent = `Bekl. Set: ${res.expSets.toFixed(2)}`;
   const hFav = res.pHomeWin >= res.pAwayWin;
@@ -1096,6 +1121,11 @@ function renderAnalysis(res, shouldScroll = false) {
   document.getElementById('resTotalPts').textContent = res.expTotalPts.toFixed(1);
   document.getElementById('resBestScore').textContent = res.bestScore;
   document.getElementById('resTieBreak').textContent = `%${(res.tieBreakProb * 100).toFixed(0)}`;
+
+  document.getElementById('resOuOverLabel').textContent = `ÜST (${res.ouLine})`;
+  document.getElementById('resOuOverProb').textContent = `%${(res.pOver * 100).toFixed(1)}`;
+  document.getElementById('resOuUnderLabel').textContent = `ALT (${res.ouLine})`;
+  document.getElementById('resOuUnderProb').textContent = `%${(res.pUnder * 100).toFixed(1)}`;
 
   document.getElementById('resScoreGrid').innerHTML = res.scores.map(s => `
     <div class="rounded-xl bg-slate-800/70 p-2 border border-slate-700/60 text-center">
@@ -1165,28 +1195,48 @@ async function fetchStatsJson() {
     if (!r.ok) throw new Error('stats.json bulunamadı');
     const data = await r.json();
     if (Array.isArray(data.matches) && data.matches.length > 0) {
-      state.matches = data.matches.map(m => ({
-        id: m.id, league: m.league,
-        time: m.commenceTime ? new Date(m.commenceTime).toLocaleString('tr-TR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' TSİ' : 'Güncel',
-        liveScore: m.liveScore || null,
-        hasStats: !!m.hasStats,
-        home: { name: m.homeTeam, off: m.homeOff || 105, def: m.homeDef || 95 },
-        away: { name: m.awayTeam, off: m.awayOff || 105, def: m.awayDef || 95 },
-        markets: {
-          ml1: m.ml1, ml2: m.ml2,
-          hcpHome15: m.hcpHome15 || null, hcpAway15: m.hcpAway15 || null,
-          hcpHome25: m.hcpHome25 || null, hcpAway25: m.hcpAway25 || null,
-          ptsHcpLine: m.ptsHcpLine ?? null, ptsHcpHome: m.ptsHcpHome || null, ptsHcpAway: m.ptsHcpAway || null,
-          set1HcpLine: m.set1HcpLine ?? null, set1HcpHome: m.set1HcpHome || null, set1HcpAway: m.set1HcpAway || null,
-          set1H: m.set1H || null, set1A: m.set1A || null, set2H: m.set2H || null, set2A: m.set2A || null,
-          set3H: m.set3H || null, set3A: m.set3A || null, set4H: m.set4H || null, set4A: m.set4A || null,
-          totalLine: m.totalLine || null, overOdds: m.overOdds || null, underOdds: m.underOdds || null
-        }
-      }));
+      const now = Date.now();
+      state.matches = data.matches
+        .filter(m => {
+          if (m.liveScore) return true;
+          if (!m.commenceTime) return true;
+          return new Date(m.commenceTime).getTime() >= now - 3 * 60 * 60 * 1000;
+        })
+        .map(m => {
+          if (m.league && !LEAGUES[m.league]) {
+            LEAGUES[m.league] = {
+              code: m.league,
+              short: m.leagueName || m.league,
+              name: m.leagueName || m.league,
+              hca: 1.8,
+              avgSetPts: 44.5
+            };
+          }
+          return {
+            id: m.id,
+            league: m.league,
+            leagueName: m.leagueName || LEAGUES[m.league]?.name || m.league,
+            time: m.commenceTime ? new Date(m.commenceTime).toLocaleString('tr-TR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' TSİ' : 'Güncel',
+            liveScore: m.liveScore || null,
+            hasStats: !!m.hasStats,
+            home: { name: m.homeTeam, off: m.homeOff || 105, def: m.homeDef || 95 },
+            away: { name: m.awayTeam, off: m.awayOff || 105, def: m.awayDef || 95 },
+            markets: {
+              ml1: m.ml1, ml2: m.ml2,
+              hcpHome15: m.hcpHome15 || null, hcpAway15: m.hcpAway15 || null,
+              hcpHome25: m.hcpHome25 || null, hcpAway25: m.hcpAway25 || null,
+              ptsHcpLine: m.ptsHcpLine ?? null, ptsHcpHome: m.ptsHcpHome || null, ptsHcpAway: m.ptsHcpAway || null,
+              set1HcpLine: m.set1HcpLine ?? null, set1HcpHome: m.set1HcpHome || null, set1HcpAway: m.set1HcpAway || null,
+              set1H: m.set1H || null, set1A: m.set1A || null, set2H: m.set2H || null, set2A: m.set2A || null,
+              set3H: m.set3H || null, set3A: m.set3A || null, set4H: m.set4H || null, set4A: m.set4A || null,
+              totalLine: m.totalLine || null, overOdds: m.overOdds || null, underOdds: m.underOdds || null
+            }
+          };
+        });
       renderLeaguePills();
       renderMatchList();
       populateArbMatchSelect();
-      showToast(`${data.matches.length} maç stats.json'dan yüklendi.`);
+      showToast(`${state.matches.length} aktif/gelecek maç yüklendi.`);
     } else {
       showToast('stats.json boş; varsayılan fikstür aktif.');
     }
@@ -1312,6 +1362,7 @@ window.addEventListener('DOMContentLoaded', () => {
     const set1HcpLineVal = document.getElementById('inSet1HcpLine').value.trim();
     const m = {
       league: sel.value,
+      leagueName: LEAGUES[sel.value]?.name || sel.value,
       home: { name: document.getElementById('inHomeName').value || 'Ev Sahibi', off: Number(document.getElementById('inHomeOff').value), def: Number(document.getElementById('inHomeDef').value) },
       away: { name: document.getElementById('inAwayName').value || 'Deplasman', off: Number(document.getElementById('inAwayOff').value), def: Number(document.getElementById('inAwayDef').value) },
       markets: {
